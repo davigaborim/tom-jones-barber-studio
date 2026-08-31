@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- o poste: as listras são um padrão inclinado, igual ao do herói -->
+  <defs>
+    <linearGradient id="cromo" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6E7683"/>
+      <stop offset="35%" stop-color="#E8ECF2"/>
+      <stop offset="65%" stop-color="#9AA3B0"/>
+      <stop offset="100%" stop-color="#5A616C"/>
+    </linearGradient>
+    <linearGradient id="volume" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#000" stop-opacity=".45"/>
+      <stop offset="34%" stop-color="#fff" stop-opacity=".22"/>
+      <stop offset="100%" stop-color="#000" stop-opacity=".5"/>
+    </linearGradient>
+    <clipPath id="tubo"><rect x="21" y="12" width="22" height="40" rx="11"/></clipPath>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0B0E15"/>
+  <g clip-path="url(#tubo)">
+    <rect x="21" y="12" width="22" height="40" fill="#F4F1EA"/>
+    <g fill="none" stroke-width="7">
+      <path stroke="#D8342F" d="M8 60 L44 6 M8 76 L44 22 M8 44 L44 -10"/>
+      <path stroke="#2E5BD4" d="M8 68 L44 14 M8 52 L44 -2"/>
+    </g>
+    <rect x="21" y="12" width="22" height="40" fill="url(#volume)"/>
+  </g>
+  <rect x="19" y="7" width="26" height="7" rx="3.5" fill="url(#cromo)"/>
+  <rect x="19" y="50" width="26" height="7" rx="3.5" fill="url(#cromo)"/>
+</svg>

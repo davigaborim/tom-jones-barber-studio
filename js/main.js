@@ -14,6 +14,13 @@
 
   var semMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* Só para a prévia no GitHub Pages. Lá não existe o servidor de
+     reservas em Node; a demonstração da agenda mora numa pasta ao lado,
+     rodando dentro do próprio navegador. Em produção (domínio próprio)
+     a condição é falsa e vale o endereço escrito no dados.js. */
+  var previa = location.hostname.endsWith(".github.io");
+  if (previa) d.reservas = "reservas/";
+
   /* ------------------------- contato ------------------------- */
 
   // (67) 99265-9409 a partir de 5567992659409
@@ -54,7 +61,7 @@
      responder, os valores do HTML são reescritos. Se não responder (ou
      estiver em outro domínio sem liberação), fica o que já está escrito
      e ninguém percebe. */
-  if (d.reservas && window.fetch) {
+  if (d.reservas && !previa && window.fetch) {
     fetch(d.reservas + "/api/config", { mode: "cors" })
       .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
       .then(function (cfg) {

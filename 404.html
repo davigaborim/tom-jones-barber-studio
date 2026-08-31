@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página não encontrada — Tom Jones Barber Studio</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B0E15">
+<!-- Os caminhos aqui começam na RAIZ de propósito: esta página aparece em
+     qualquer endereço errado, inclusive /uma/pasta/funda/, e caminho relativo
+     quebraria o CSS lá. Vale para site publicado na raiz do domínio. -->
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="/css/style.css">
+<script>
+/* Só para a prévia no GitHub Pages. Lá o site mora em /<repositório>/, então
+   os caminhos a partir da raiz — que são os corretos no domínio final, e o
+   motivo de esta página usá-los — apontam para fora dele e o 404 aparece sem
+   estilo. Isto reaponta CSS e ícone para dentro do repositório.
+   Em produção (domínio próprio) a condição é falsa e nada disso roda. */
+if (location.hostname.endsWith('.github.io')) {
+  var raiz = '/' + location.pathname.split('/')[1];
+  document.head.insertAdjacentHTML('beforeend',
+    '<link rel="stylesheet" href="' + raiz + '/css/style.css">' +
+    '<link rel="icon" href="' + raiz + '/favicon.svg" type="image/svg+xml">');
+  addEventListener('DOMContentLoaded', function () {
+    document.querySelector('[data-voltar]').setAttribute('href', raiz + '/');
+  });
+}
+</script>
+<style>
+  /* a piada da página de erro: o poste dela está com uma listra faltando,
+     mas continua girando — e o caminho de volta está logo ali embaixo */
+  .erro{ min-height:100svh; display:grid; place-items:center; text-align:center; padding:40px 20px; }
+  .erro__poste{ width:64px; height:170px; margin:0 auto 40px; display:flex; flex-direction:column; align-items:center;
+                filter:drop-shadow(0 24px 40px rgba(0,0,0,.8)); }
+  .erro__vidro{ position:relative; flex:1; width:100%; border-radius:5px; overflow:hidden;
+                box-shadow:inset 0 0 0 1.5px rgba(244,241,234,.16); }
+  .erro__fita{ position:absolute; inset:-30%;
+    background:repeating-linear-gradient(120deg,
+      var(--rubi) 0 24px, var(--osso) 24px 48px, transparent 48px 72px, var(--osso) 72px 96px);
+    animation:gira-fita 3.4s linear infinite; }
+  .erro__volume{ position:absolute; inset:0;
+    background:linear-gradient(90deg, rgba(0,0,0,.9) 0%, rgba(0,0,0,.3) 18%,
+      rgba(255,255,255,.24) 36%, rgba(0,0,0,.3) 78%, rgba(0,0,0,.9) 100%); }
+  .erro__tampa{ width:112%; height:16px; flex:none; border-radius:8px;
+    background:linear-gradient(90deg,#3F4551,#E8ECF2 38%,#8E97A5 64%,#454B57); }
+  .erro h1{ font-size:clamp(44px,10vw,86px); }
+  .erro p{ margin:20px auto 34px; max-width:44ch; color:var(--fumo); font-weight:300; }
+</style>
+</head>
+<body>
+
+<main class="erro">
+  <div>
+    <div class="erro__poste" aria-hidden="true">
+      <span class="erro__tampa"></span>
+      <span class="erro__vidro">
+        <span class="erro__fita"></span>
+        <span class="erro__volume"></span>
+      </span>
+      <span class="erro__tampa"></span>
+    </div>
+
+    <h1 class="heroi__titulo">Cortou<br><span class="brilha">demais.</span></h1>
+    <p>
+      Essa página não existe — ou mudou de lugar. O corte, o preço e a agenda
+      continuam todos na primeira tela.
+    </p>
+    <a class="pilula pilula--cheia pilula--grande" href="/" data-voltar>Voltar para o começo</a>
+  </div>
+</main>
+
+</body>
+</html>
