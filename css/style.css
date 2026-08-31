@@ -169,11 +169,14 @@ h1,h2,h3{ margin:0; font-weight:400; }
 /* o poste em miniatura, na marca — as mesmas listras do herói */
 .topo__poste{
   display:block; width:15px; height:34px; border-radius:8px;
-  overflow:hidden; position:relative; flex:none;
+  overflow:hidden; clip-path:inset(0 round 8px); position:relative; flex:none;
   box-shadow:inset 0 0 0 1px rgba(244,241,234,.3), 0 4px 12px -4px rgba(0,0,0,.9);
 }
+/* mesma conta do poste grande: aqui o passo é 64px, então a sobra em
+   cima precisa passar de 64px — e o elemento tem 34px de altura, o que
+   torna a porcentagem inútil */
 .topo__poste i{
-  position:absolute; inset:-40%;
+  position:absolute; inset:-72px -8px;
   background:repeating-linear-gradient(120deg,
     var(--rubi) 0 8px, var(--osso) 8px 16px, var(--anil) 16px 24px, var(--osso) 24px 32px);
   animation:gira-poste 2.4s linear infinite;
@@ -198,6 +201,14 @@ h1,h2,h3{ margin:0; font-weight:400; }
   display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:40px;
   padding:40px 0 80px;
 }
+
+/* O poste tem filter:, o que faz dele um contexto de pintura próprio —
+   e, por ser posicionado, ele pinta DEPOIS do texto. No computador os
+   dois não se encostam e ninguém nota; no celular o poste fica logo
+   acima do título e o halo dele caía por cima das palavras. Estes dois
+   z-index resolvem de uma vez, em qualquer tela. */
+.heroi__texto{ position:relative; z-index:2; }
+.poste{ z-index:1; }
 
 .heroi__linha{
   margin:28px 0 0; max-width:46ch;
@@ -250,10 +261,25 @@ h1,h2,h3{ margin:0; font-weight:400; }
 .poste__vidro{
   position:relative; flex:1 1 auto; width:100%;
   border-radius:6px; overflow:hidden;
+  /* O clip-path é o que realmente segura a fita dentro do cilindro. O
+     "overflow:hidden" com canto arredondado NÃO corta filho animado no
+     Safari do iPhone — a listra vazava por cima do título inteiro. O
+     clip-path corta em todo navegador, e o overflow acima fica como
+     reserva para quem não tiver clip-path. */
+  clip-path:inset(0 round 6px);
   box-shadow:inset 0 0 0 1.5px rgba(244,241,234,.16);
 }
+/* A SOBRA TEM QUE SER EM PIXEL, NÃO EM PORCENTAGEM.
+   A fita é um padrão ladrilhado: na emenda entre um ladrilho e o
+   seguinte o desenho recomeça, e essa emenda fica em "y = background-
+   position" — ou seja, ela varre de 192px até 0 contando da borda de
+   cima DESTE elemento. Se a sobra em cima for menor que 192px, a
+   emenda entra no vidro e a listra parece quebrada.
+   Com porcentagem a sobra encolhia junto com o poste, e no celular
+   (300px de altura) sobravam 90px para uma emenda de 192px. */
 .poste__fita{
-  position:absolute; inset:-30% -30%;
+  position:absolute;
+  inset:calc(-1 * var(--listra-passo-y) - 16px) -20px;
   background:repeating-linear-gradient(120deg,
     var(--rubi) 0 24px,
     var(--osso) 24px 48px,
@@ -516,6 +542,9 @@ h1,h2,h3{ margin:0; font-weight:400; }
     justify-self:center; order:-1;
     width:clamp(74px,20vw,110px); height:min(38vh,300px); margin-bottom:26px;
   }
+  /* no celular o poste fica em cima do título: um halo de -72% de
+     largura passaria por cima do texto inteiro */
+  .poste__halo{ inset:-8% -34%; filter:blur(34px); opacity:.75; }
   .estudio{ grid-template-columns:1fr; }
   .topo__nav{ display:none; }
   .rodape__contato{ text-align:left; }
