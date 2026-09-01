@@ -1,16 +1,22 @@
 /* ==========================================================================
    TOM JONES BARBER STUDIO — Campo Grande/MS
 
-   Paleta: os materiais de uma barbearia de verdade. Couro da cadeira,
-   azul do letreiro esmaltado, latão dos ferros, cal da parede. Nenhum
-   degradê: cor chapada, como tinta.
+   A barbearia é vista à noite: sala escura, luz quente batendo no latão
+   dos ferros e no couro da cadeira. Toda cor tem profundidade — degradê,
+   brilho e vidro — porque o site precisa parecer caro em três segundos,
+   antes de alguém ler qualquer palavra.
+
+   Duas cores mandam: o COURO (o vermelho da cadeira) e o LATÃO (o dourado
+   das ferramentas). O latão é a única coisa que brilha, e por isso ele
+   marca sempre a mesma coisa: o caminho para agendar.
 
    Sumário
-     0. Tokens          5. O profissional
-     1. Base            6. A barbearia
-     2. Peças           7. Cortes e avaliações
-     3. Cabeçalho       8. Agendar e rodapé
-     4. Abertura        9. Telas estreitas
+     0. Tokens              6. O barbeiro
+     1. Base                7. A barbearia
+     2. Peças               8. Cortes e avaliações
+     3. Topo e menu         9. Agendar e rodapé
+     4. Abertura           10. Telas estreitas e movimento reduzido
+     5. O corte na tela
    ========================================================================== */
 
 /* ==========================================================================
@@ -18,36 +24,48 @@
    ========================================================================== */
 
 :root{
-  /* tinta */
-  --carvao:#16171A;
-  --cinza:#6E6A64;            /* texto fraco. 4,80:1 na cal, 5,37:1 no branco */
-  --linha:#E2DED6;
+  /* o breu da sala */
+  --breu:#08090B;
+  --carvao:#101216;
+  --fumaca:#171A20;
+  --fumaca-alta:#1E222A;
 
-  /* papel */
-  --cal:#F4F2ED;              /* parede */
-  --porcelana:#FFFFFF;        /* azulejo */
+  /* o que é claro */
+  --cal:#F6F2E9;              /* texto sobre o escuro e fundo da seção clara */
+  --areia:#A9A296;            /* texto fraco no escuro: 7,4:1 no carvão */
+  --tinta:#14161A;            /* texto sobre a seção clara */
+  --cinza:#6B6760;            /* texto fraco na seção clara: 5,3:1 */
+  --linha-clara:#E0DACE;
 
-  /* cor */
-  --couro:#8E2A2A;            /* a cadeira. 7,46:1 na cal */
-  --couro-fundo:#761F1F;
-  --couro-claro:#D0736B;      /* o mesmo couro para fundo escuro: 5,42:1 */
-  --anil:#1F3A6E;             /* o letreiro esmaltado */
-  --latao:#A9803F;            /* os ferros. NÃO usar em texto pequeno sobre
-                                 claro: dá 3,21:1. No carvão dá 4,99:1 */
+  /* a cor */
+  --couro:#8E2A2A;
+  --couro-vivo:#B8342C;
+  --couro-fundo:#3A0E0E;
+  --anil:#2E4E8C;
+  --latao:#C79A55;            /* 7,3:1 no carvão. NUNCA em texto sobre a cal */
+  --latao-luz:#F6E3B4;
+  --verde:#3DD68C;
+
+  --ouro:linear-gradient(135deg,#F6E3B4 0%,#C79A55 46%,#8A6835 100%);
+  --vidro:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
 
   /* tipo */
   --display:"Archivo Black","Arial Black",system-ui,sans-serif;
   --corpo:"Archivo","Segoe UI",system-ui,sans-serif;
+  --serifa:"Instrument Serif",Georgia,"Times New Roman",serif;
   --dado:"DM Mono",ui-monospace,"Courier New",monospace;
 
   /* medidas */
-  --wrap:1120px;
-  --gut:clamp(22px,5vw,44px);
-  --secao:clamp(72px,10vw,132px);
-  --raio:14px;
+  --wrap:1200px;
+  --gut:clamp(20px,5vw,44px);
+  --secao:clamp(84px,11vw,150px);
+  --raio:22px;
 
-  /* a altura da diagonal que a tesoura corta */
-  --corte:clamp(52px,7vw,118px);
+  /* o desnível do corte diagonal. Em vw dos dois lados, a inclinação da
+     linha fica igual em qualquer tela — é o que deixa a tesoura andar
+     exatamente em cima dela sem recalcular ângulo nenhum. */
+  --desnivel:5vw;
+  --angulo:-5.71deg;          /* atan(2 × 5vw / 100vw) */
 }
 
 /* ==========================================================================
@@ -58,19 +76,35 @@
 
 html{
   scroll-behavior:smooth;
-  scroll-padding-top:88px;
+  scroll-padding-top:104px;
   -webkit-text-size-adjust:100%;
-  overflow-x:clip;
+  overflow-x:clip;            /* clip, e não hidden: hidden mataria o sticky */
+  background:var(--breu);
 }
+
+/* o Lenis desliga a rolagem nativa e assume o controle; sem estas três
+   regras ele briga com o scroll-behavior:smooth do html */
+html.lenis,html.lenis body{ height:auto; }
+.lenis.lenis-smooth{ scroll-behavior:auto !important; }
+.lenis.lenis-stopped{ overflow:hidden; }
 
 body{
   margin:0;
-  background:var(--cal);
-  color:var(--carvao);
+  background:var(--breu);
+  color:var(--cal);
   font-family:var(--corpo);
   font-size:clamp(16px,.4vw + 15px,17.5px);
   line-height:1.6;
   -webkit-font-smoothing:antialiased;
+}
+
+/* Grão de filme por cima de tudo. É o que tira o ar de "cor chapada de
+   navegador" e faz o fundo parecer papel fotográfico. Fica em opacidade
+   baixa de propósito: se der para ver o grão, está errado. */
+body::after{
+  content:""; position:fixed; inset:0; z-index:900; pointer-events:none;
+  opacity:.05; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 img{ max-width:100%; height:auto; display:block; }
@@ -79,289 +113,637 @@ ul{ margin:0; padding:0; list-style:none; }
 
 h1,h2,h3{
   margin:0;
-  font-family:var(--display);
-  font-weight:400;
-  line-height:.98;
-  letter-spacing:-.028em;
-  text-transform:uppercase;
-  text-wrap:balance;
+  font-family:var(--display); font-weight:400;
+  line-height:.94; letter-spacing:-.03em;
+  text-transform:uppercase; text-wrap:balance;
 }
 p{ margin:0; text-wrap:pretty; }
 
-h1{ font-size:clamp(40px,7.4vw,84px); }
-h2{ font-size:clamp(29px,4.4vw,52px); }
-h3{ font-size:clamp(17px,1.6vw,21px); letter-spacing:-.02em; }
+h2{ font-size:clamp(32px,5vw,62px); }
+h3{ font-size:clamp(16px,1.5vw,19px); letter-spacing:-.01em; }
 
-::selection{ background:var(--couro); color:var(--porcelana); }
-:focus-visible{ outline:3px solid var(--anil); outline-offset:3px; border-radius:4px; }
+::selection{ background:var(--latao); color:#1A1204; }
+:focus-visible{ outline:2px solid var(--latao-luz); outline-offset:3px; border-radius:6px; }
 
 .wrap{ width:100%; max-width:var(--wrap); margin-inline:auto; padding-inline:var(--gut); }
 
 .pular{
   position:absolute; left:-9999px; top:10px; z-index:200;
-  background:var(--carvao); color:var(--cal);
+  background:var(--cal); color:var(--breu);
   padding:12px 20px; border-radius:999px; text-decoration:none; font-weight:600;
 }
 .pular:focus{ left:12px; }
+
+/* Blocos que entram com a rolagem. Só somem quando o JS está de pé — sem
+   ele a página tem que aparecer inteira. */
+.js .aparece{ opacity:0; transform:translateY(22px); transition:opacity .7s ease, transform .7s cubic-bezier(.2,.7,.3,1); }
+.js .aparece.veio{ opacity:1; transform:none; }
 
 /* ==========================================================================
    2. PEÇAS
    ========================================================================== */
 
 .btn{
-  display:inline-flex; align-items:center; justify-content:center;
-  padding:15px 30px; border-radius:999px;
-  border:1.5px solid var(--carvao);
-  background:transparent; color:var(--carvao);
-  font:inherit; font-size:16px; font-weight:600; text-decoration:none;
-  transition:background .18s, color .18s, border-color .18s;
+  position:relative; display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  padding:14px 26px; border-radius:999px;
+  border:1px solid transparent; background:transparent; color:var(--cal);
+  font:inherit; font-size:15.5px; font-weight:600; letter-spacing:-.01em;
+  text-decoration:none; white-space:nowrap;
+  transition:transform .2s cubic-bezier(.2,.7,.3,1), box-shadow .25s, background .25s, border-color .25s, filter .25s;
 }
-.btn:hover{ background:var(--carvao); color:var(--cal); }
+.btn--gd{ padding:17px 32px; font-size:16.5px; }
+.btn--pq{ padding:10px 18px; font-size:14.5px; }
+.btn--largo{ width:100%; margin-top:18px; }
 
-.btn--solido{ background:var(--couro); border-color:var(--couro); color:var(--porcelana); }
-.btn--solido:hover{ background:var(--couro-fundo); border-color:var(--couro-fundo); color:var(--porcelana); }
+/* o único elemento com brilho de verdade: é sempre o botão de agendar */
+.btn--ouro{
+  background:var(--ouro); color:#221803;
+  box-shadow:0 14px 34px -16px rgba(199,154,85,.9), inset 0 1px 0 rgba(255,255,255,.6);
+}
+.btn--ouro:hover{ transform:translateY(-2px); filter:brightness(1.07);
+  box-shadow:0 20px 44px -16px rgba(199,154,85,1), inset 0 1px 0 rgba(255,255,255,.7); }
 
-.btn--pq{ padding:10px 20px; font-size:14.5px; }
-
-.btn--claro{ border-color:var(--cal); color:var(--cal); }
-.btn--claro:hover{ background:var(--cal); color:var(--carvao); }
+.btn--vidro{
+  background:var(--vidro); border-color:rgba(246,242,233,.2);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+}
+.btn--vidro:hover{ transform:translateY(-2px); border-color:rgba(246,242,233,.45); background:rgba(255,255,255,.12); }
 
 .botoes{ display:flex; flex-wrap:wrap; gap:12px; }
 
-/* O mono é reservado ao que se lê como dado: hora, endereço, nota. É o
-   mesmo papel que ele tem na tabela colada no espelho da barbearia. */
-.secao{ padding-block:var(--secao); }
-.secao--branca{ background:var(--porcelana); }
-.secao--escura{ background:var(--carvao); color:var(--cal); }
-
-.cabeca{ margin-bottom:clamp(32px,4vw,54px); }
-.cabeca p{ margin-top:16px; max-width:34ch; color:var(--cinza); }
-.secao--escura .cabeca p{ color:#A8A49C; }
-
-/* Placeholders de foto: blocos desenhados de propósito, para a página não
-   parecer quebrada antes das fotos reais entrarem. Para trocar, basta
-   colocar um <img> dentro da figure. */
-.foto{
-  margin:0; position:relative; overflow:hidden;
-  border-radius:var(--raio); background:var(--anil);
-  display:grid; place-items:center;
+/* o ponto verde de "estou aberto agora" */
+.pulso{
+  width:8px; height:8px; border-radius:50%; background:var(--verde); flex:none;
+  box-shadow:0 0 0 0 rgba(61,214,140,.6); animation:bate 2.4s ease-out infinite;
 }
-.foto svg{ width:52%; max-width:150px; opacity:.34; }
-.foto--couro{ background:var(--couro); }
-.foto--carvao{ background:var(--carvao); }
-.foto img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.pulso[data-fechado]{ background:#8A8A8A; animation:none; box-shadow:none; }
+@keyframes bate{ 70%{ box-shadow:0 0 0 8px rgba(61,214,140,0) } 100%{ box-shadow:0 0 0 0 rgba(61,214,140,0) } }
 
-.aparece{ opacity:0; transform:translateY(18px); }
-.js .aparece{ transition:opacity .55s ease, transform .55s ease; }
-.aparece.veio{ opacity:1; transform:none; }
+.secao{ padding-block:var(--secao); position:relative; }
+.secao--clara{ background:var(--cal); color:var(--tinta); }
+.secao--clara .cabeca p{ color:var(--cinza); }
+
+.cabeca{ margin-bottom:clamp(34px,4.5vw,60px); }
+.cabeca p{ margin-top:18px; max-width:36ch; color:var(--areia); font-size:1.05rem; }
+
+/* ----- as chapas ---------------------------------------------------------
+   São os lugares das fotos. Enquanto as fotos reais não chegam, cada uma
+   é um bloco com profundidade e um ferro desenhado em latão dentro — o
+   site tem que parecer pronto, não parecer quebrado. Para trocar, basta
+   pôr uma <img> dentro da <figure>. */
+.chapa{
+  position:relative; margin:0; overflow:hidden; border-radius:var(--raio);
+  display:grid; place-items:center;
+  background:radial-gradient(120% 100% at 28% 0%,#2E3342 0%,#181B23 52%,#0B0D11 100%);
+  box-shadow:inset 0 0 0 1px rgba(246,242,233,.08), 0 50px 90px -60px #000;
+}
+.chapa::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(62% 46% at 50% 38%,rgba(199,154,85,.24),transparent 70%);
+}
+.chapa svg{ position:relative; z-index:1; width:44%; max-width:168px;
+  filter:drop-shadow(0 10px 26px rgba(199,154,85,.35)); }
+.chapa figcaption{
+  position:absolute; z-index:2; left:18px; top:16px;
+  font-family:var(--dado); font-size:10.5px; letter-spacing:.2em; text-transform:uppercase;
+  color:rgba(246,242,233,.45);
+}
+.chapa img{ position:absolute; z-index:3; inset:0; width:100%; height:100%; object-fit:cover; }
+
+.chapa--couro{ background:radial-gradient(120% 100% at 28% 0%,#A32E2A 0%,#5E1717 55%,#240A0A 100%); }
+.chapa--anil{ background:radial-gradient(120% 100% at 28% 0%,#31548F 0%,#182A50 55%,#0B1226 100%); }
+.chapa--carvao{ background:radial-gradient(120% 100% at 28% 0%,#2A2E38 0%,#141519 55%,#08090B 100%); }
 
 /* ==========================================================================
-   3. CABEÇALHO
+   3. TOPO E MENU
    ========================================================================== */
 
+/* a barra de progresso é o poste de barbeiro deitado */
+.progresso{
+  position:fixed; inset:0 0 auto 0; height:3px; z-index:80;
+  background:rgba(246,242,233,.07);
+}
+.progresso span{
+  display:block; height:100%; width:var(--andou,0%);
+  background:repeating-linear-gradient(45deg,var(--latao) 0 9px,var(--couro-vivo) 9px 18px);
+  box-shadow:0 0 14px rgba(199,154,85,.6);
+}
+
 .topo{
-  position:sticky; top:0; z-index:50;
-  background:rgba(244,242,237,.92);
-  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-  border-bottom:1px solid transparent;
-  transition:border-color .2s;
+  position:fixed; inset:3px 0 auto 0; z-index:70;
+  padding:12px var(--gut); pointer-events:none;
 }
-.topo.desceu{ border-bottom-color:var(--linha); }
-.topo__linha{
-  display:flex; align-items:center; justify-content:space-between; gap:20px;
-  padding-block:14px;
+.topo__pilula{
+  pointer-events:auto;
+  max-width:calc(var(--wrap) - 2 * var(--gut) + 40px); margin-inline:auto;
+  display:flex; align-items:center; gap:clamp(12px,2vw,26px);
+  padding:8px 8px 8px 14px; border-radius:999px;
+  background:rgba(12,13,17,.6);
+  backdrop-filter:blur(16px) saturate(1.4); -webkit-backdrop-filter:blur(16px) saturate(1.4);
+  border:1px solid rgba(246,242,233,.1);
+  box-shadow:0 24px 60px -40px #000;
+  transition:background .3s, border-color .3s, box-shadow .3s;
 }
-.marca{
-  font-family:var(--display); font-size:17px; letter-spacing:-.02em;
-  text-transform:uppercase; text-decoration:none; line-height:1;
+.topo.desceu .topo__pilula{
+  background:rgba(8,9,12,.88); border-color:rgba(199,154,85,.24);
+  box-shadow:0 26px 60px -34px #000;
 }
-.marca span{
-  display:block; font-family:var(--dado); font-size:10px;
-  letter-spacing:.24em; color:var(--cinza); margin-top:5px;
+
+.marca{ display:flex; align-items:center; gap:11px; text-decoration:none; margin-right:auto; }
+/* o selo é um poste de barbeiro de 34px: é a marca inteira num círculo */
+.selo{
+  position:relative; flex:none; width:34px; height:34px; border-radius:50%; overflow:hidden;
+  box-shadow:0 0 0 1px rgba(199,154,85,.55), 0 8px 18px -10px #000;
 }
+.selo i{
+  position:absolute; inset:-60% -20%;
+  background:repeating-linear-gradient(45deg,
+    var(--couro-vivo) 0 8px,#F6F2E9 8px 16px,var(--anil) 16px 24px,#F6F2E9 24px 32px);
+  animation:gira 3.4s linear infinite;
+}
+/* 32px de período numa listra de 45° = 45,25px de deslocamento vertical */
+@keyframes gira{ to{ transform:translateY(45.25px) } }
+.selo::after{
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(100deg,rgba(255,255,255,.5),transparent 42%,rgba(0,0,0,.45));
+}
+
+.marca__nome{
+  font-family:var(--display); font-size:15px; letter-spacing:-.02em;
+  text-transform:uppercase; line-height:1; white-space:nowrap;
+}
+.marca__nome span{
+  display:block; margin-top:4px;
+  font-family:var(--dado); font-size:9px; letter-spacing:.22em; color:var(--latao);
+}
+
+.menu{ display:flex; gap:clamp(14px,2vw,28px); }
+.menu a{
+  position:relative; font-size:14.5px; font-weight:500; text-decoration:none;
+  color:rgba(246,242,233,.72); transition:color .2s;
+}
+.menu a::after{
+  content:""; position:absolute; left:0; right:0; bottom:-6px; height:1px;
+  background:var(--latao); transform:scaleX(0); transform-origin:right; transition:transform .28s;
+}
+.menu a:hover{ color:var(--cal); }
+.menu a:hover::after{ transform:scaleX(1); transform-origin:left; }
+
+.sanfona{
+  display:none; flex:none; width:42px; height:42px; border-radius:50%;
+  border:1px solid rgba(246,242,233,.18); background:rgba(255,255,255,.05);
+  /* align-content:center para as duas linhas não esticarem: sem isso os
+     traços ficam longe demais um do outro e o X do "fechar" vira uma seta */
+  cursor:pointer; padding:0; place-items:center; align-content:center; gap:5px;
+}
+.sanfona span{ display:block; width:16px; height:1.6px; background:var(--cal); transition:transform .3s, opacity .2s; }
+.sanfona[aria-expanded="true"] span:first-child{ transform:translateY(3.3px) rotate(45deg); }
+.sanfona[aria-expanded="true"] span:last-child{ transform:translateY(-3.3px) rotate(-45deg); }
+
+.gaveta{
+  position:fixed; inset:0; z-index:65;
+  display:grid; align-content:center; gap:6px; padding:0 var(--gut);
+  background:rgba(8,9,11,.96);
+  backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+  opacity:0; visibility:hidden; transition:opacity .35s, visibility .35s;
+}
+.gaveta.abre{ opacity:1; visibility:visible; }
+.gaveta nav{ display:grid; gap:4px; }
+.gaveta a{
+  font-family:var(--display); font-size:clamp(30px,9vw,52px); text-transform:uppercase;
+  letter-spacing:-.03em; text-decoration:none; padding-block:8px;
+  border-bottom:1px solid rgba(246,242,233,.09);
+  transform:translateY(16px); opacity:0; transition:transform .5s, opacity .5s, color .2s;
+}
+.gaveta.abre a{ transform:none; opacity:1; }
+.gaveta.abre a:nth-child(2){ transition-delay:.05s }
+.gaveta.abre a:nth-child(3){ transition-delay:.1s }
+.gaveta.abre a:nth-child(4){ transition-delay:.15s }
+.gaveta.abre a:nth-child(5){ transition-delay:.2s }
+.gaveta a:hover{ color:var(--latao); }
+.gaveta__pe{
+  margin-top:26px; font-family:var(--dado); font-size:12px; line-height:1.8;
+  letter-spacing:.06em; color:var(--areia);
+}
+body.travado{ overflow:hidden; }
 
 /* ==========================================================================
    4. ABERTURA
    ========================================================================== */
 
-.hero{ padding-top:clamp(40px,6vw,80px); padding-bottom:clamp(70px,9vw,124px); }
-.hero__grade{
-  display:grid; grid-template-columns:1.15fr .85fr;
-  gap:clamp(30px,5vw,64px); align-items:center;
+.hero{
+  position:relative; overflow:hidden;
+  min-height:100svh; display:flex; flex-direction:column; justify-content:center;
+  padding-top:clamp(104px,12vh,144px); padding-bottom:0;
 }
+
+/* os halos são a luz da sala: um quente do lado da cadeira, um dourado
+   atrás do título. Sem eles o fundo preto fica liso demais. */
+.hero__ceu{ position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.halo{ position:absolute; border-radius:50%; filter:blur(90px); }
+.halo--couro{
+  width:min(760px,80vw); aspect-ratio:1; right:-14vw; top:-16vh;
+  background:radial-gradient(circle,rgba(184,52,44,.5),transparent 68%);
+}
+.halo--latao{
+  width:min(620px,72vw); aspect-ratio:1; left:-12vw; bottom:-18vh;
+  background:radial-gradient(circle,rgba(199,154,85,.34),transparent 66%);
+}
+/* a tesoura d'água atrás do título: bem apagada, só para o olho registrar
+   que o assunto é barbearia antes de ler */
+.hero__tesoura{
+  position:absolute; left:-9%; top:-16%; width:min(780px,62vw); color:var(--latao);
+  opacity:.07; transform:rotate(19deg);
+}
+
+/* o poste de barbeiro, encostado na borda direita da tela */
+.poste{
+  position:absolute; top:0; right:0; bottom:0; width:clamp(16px,2.2vw,30px);
+  overflow:hidden; background:#0C0D11;
+  border-left:1px solid rgba(246,242,233,.08);
+}
+.poste span{
+  position:absolute; inset:-40% -20%;
+  background:repeating-linear-gradient(-24deg,
+    var(--couro) 0 20px,#101216 20px 40px,var(--anil) 40px 60px,#101216 60px 80px);
+  animation:desce 7s linear infinite; opacity:.62;
+}
+@keyframes desce{ to{ transform:translateY(87.5px) } }
+.poste::after{
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(90deg,rgba(255,255,255,.24),transparent 46%,rgba(0,0,0,.55));
+}
+
+.hero__grade{
+  position:relative; z-index:2;
+  /* minmax(0,…) e não 1fr puro: o mínimo automático de uma coluna é o
+     tamanho do conteúdo, e o título com nowrap fazia a grade inteira
+     ficar mais larga que a tela em aparelho estreito */
+  display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);
+  gap:clamp(32px,4vw,56px); align-items:center;
+  padding-bottom:clamp(26px,4vw,56px);
+}
+
+/* Duas contas para o mesmo título, porque ele mede coisas diferentes em
+   cada arranjo: numa coluna só, o limite é a tela; em duas colunas, é a
+   coluna da esquerda, que tem 60% dela. */
+.titulo{ font-size:clamp(42px,13.2vw,104px); line-height:.9; }
+@media (min-width:961px){ .titulo{ font-size:min(7vw,104px); } }
+/* nowrap porque a quebra automática partia "com hora" no meio da
+   palavra; o tamanho é em vw, então a linha acompanha a coluna */
+.titulo__linha{ display:block; overflow:hidden; padding-bottom:.06em; white-space:nowrap; }
+.titulo__mov{ display:block; }
+.titulo em{
+  font-family:var(--serifa); font-style:italic; font-weight:400;
+  text-transform:none; letter-spacing:-.01em; font-size:1.1em;
+  background:var(--ouro); -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent; color:var(--latao);
+  padding-right:.06em;   /* o itálico encosta na borda do recorte sem isto */
+}
+/* o ponto final é o único lugar do site com o couro em cheio no texto.
+   Vai por dentro do <em> para cair na linha de base da serifa, e precisa
+   do text-fill próprio para escapar do recorte do degradê. */
+.ponto{ color:var(--couro-vivo); -webkit-text-fill-color:var(--couro-vivo); }
+
 .hero__linha{
-  margin-top:22px; max-width:30ch; font-size:clamp(17px,1.5vw,19.5px); color:var(--cinza);
+  margin-top:26px; max-width:34ch; color:var(--areia);
+  font-size:clamp(17px,1.4vw,20px);
 }
 .hero .botoes{ margin-top:34px; }
-.hero .foto{ aspect-ratio:4/5; }
 
 .fatos{
-  display:flex; flex-wrap:wrap; gap:0 26px;
-  margin-top:40px; padding-top:20px; border-top:1px solid var(--linha);
+  display:flex; flex-wrap:wrap; gap:10px; margin-top:38px;
 }
 .fatos li{
-  font-family:var(--dado); font-size:12.5px; letter-spacing:.06em; text-transform:uppercase;
+  font-family:var(--dado); font-size:11.5px; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--areia); padding:8px 15px; border-radius:999px;
+  border:1px solid rgba(246,242,233,.12); background:rgba(255,255,255,.03);
 }
-.fatos li + li{ position:relative; padding-left:26px; }
-.fatos li + li::before{
-  content:""; position:absolute; left:0; top:50%; width:6px; height:6px;
-  margin-top:-3px; border-radius:50%; background:var(--latao);
-}
+.fatos b{ color:var(--latao); font-weight:400; }
 
-/* ----- o corte -----------------------------------------------------------
-   A seção de baixo entra com a borda de cima na diagonal, e uma tesoura
-   percorre essa diagonal conforme a página desce. É o único movimento
-   grande do site; todo o resto é discreto de propósito.
-   A tesoura anda por translate3d, que a placa de vídeo resolve sozinha.
-   Na versão anterior o movimento era por background-position, que obriga
-   o navegador a repintar tudo a cada quadro — daí a travada no celular. */
-/* A emenda é uma caixa da altura exata do corte. O triângulo que a
-   diagonal recorta cabe dentro dela, e a margem negativa puxa a seção
-   seguinte para o lugar. Assim o JS mede a geometria da própria caixa em
-   vez de repetir a conta do clamp. */
-.emenda{
-  position:relative; z-index:3; pointer-events:none;
-  height:var(--corte); margin-bottom:calc(var(--corte) * -1);
-}
-.tesoura{
-  position:absolute; left:0; top:0; opacity:0;
-  width:clamp(36px,4.2vw,54px); height:auto; color:var(--carvao);
-  transform:translate3d(var(--x,0px), var(--y,0px), 0) rotate(var(--giro,0deg));
-  will-change:transform;
-}
-.tesoura__lamina{ transform-origin:26px 24px; }
-.js .cortando .tesoura__lamina--a{ animation:abre .46s ease-in-out infinite alternate; }
-.js .cortando .tesoura__lamina--b{ animation:fecha .46s ease-in-out infinite alternate; }
-@keyframes abre{ to{ transform:rotate(-10deg) } }
-@keyframes fecha{ to{ transform:rotate(10deg) } }
+.hero__lado{ position:relative; }
+.hero__lado .chapa{ aspect-ratio:4/5; }
 
-.profissional{
-  clip-path:polygon(0 var(--corte), 100% 0, 100% 100%, 0 100%);
-  padding-top:calc(var(--secao) + var(--corte));
+/* O cartão encosta na chapa e vaza para fora dela: é o que dá camada ao
+   herói. Ele começa com o horário escrito à mão e é trocado pelo primeiro
+   horário livre de verdade assim que a agenda responde. */
+.cartao{
+  position:relative; z-index:3;
+  width:min(330px,100%); margin:-96px 0 0 auto;
+  padding:22px 22px 24px; border-radius:20px;
+  background:linear-gradient(180deg,rgba(30,34,42,.9),rgba(12,14,18,.94));
+  backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(246,242,233,.14);
+  box-shadow:0 40px 80px -46px #000, inset 0 1px 0 rgba(255,255,255,.07);
 }
-/* o mesmo gesto, espelhado, quando a página vira para o escuro */
-.trabalhos{
-  clip-path:polygon(0 0, 100% var(--corte), 100% 100%, 0 100%);
-  padding-top:calc(var(--secao) + var(--corte));
-  margin-top:calc(var(--corte) * -1);
+.cartao__rotulo{
+  display:flex; align-items:center; gap:8px;
+  font-family:var(--dado); font-size:10.5px; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--areia);
+}
+.cartao__hora{
+  margin-top:12px; font-family:var(--display); font-size:clamp(25px,2.6vw,34px);
+  line-height:1; text-transform:uppercase; letter-spacing:-.03em;
+  background:var(--ouro); -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent; color:var(--latao);
+}
+.cartao__nota{ margin-top:10px; font-size:14.5px; color:var(--areia); }
+
+/* ----- a faixa de preços ------------------------------------------------
+   O JS duplica os itens até dar a volta e empurra a faixa com o GSAP.
+   Os preços vêm da própria agenda, então site e agenda nunca discordam. */
+.ticker{
+  position:relative; z-index:2; overflow:hidden;
+  border-top:1px solid rgba(246,242,233,.1); border-bottom:1px solid rgba(246,242,233,.1);
+  background:rgba(255,255,255,.02);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+}
+.ticker__trilho{ display:flex; width:max-content; padding-block:15px; will-change:transform; }
+.ticker__item{
+  display:flex; align-items:center; gap:10px; padding-inline:26px;
+  font-family:var(--dado); font-size:12.5px; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--areia); white-space:nowrap;
+}
+.ticker__item b{ color:var(--latao); font-weight:500; }
+.ticker__item::after{
+  content:""; width:5px; height:5px; border-radius:50%; background:var(--couro-vivo);
+  margin-left:26px;
 }
 
 /* ==========================================================================
-   5. O PROFISSIONAL
+   5. O CORTE NA TELA
+   --------------------------------------------------------------------------
+   Três telas de rolagem, um gesto só. O palco fica grudado enquanto a
+   tesoura atravessa a tela inteira em cima da diagonal, as duas folhas de
+   couro se afastam e o que estava embaixo aparece.
+
+   Tudo é comandado por duas variáveis que o cena.js escreve: --p (onde a
+   tesoura está, de 0 a 1) e --sep (o quanto as folhas já se abriram).
+   Sem JavaScript elas ficam em 1, ou seja: já cortado, texto à mostra.
    ========================================================================== */
 
-.duas{
-  display:grid; grid-template-columns:.85fr 1.15fr;
-  gap:clamp(28px,5vw,66px); align-items:center;
+.corte{ position:relative; height:300vh; background:var(--breu); --p:1; --sep:1; }
+.corte__palco{
+  position:sticky; top:0; height:100vh; overflow:hidden;
+  display:grid; place-items:center;
 }
-.duas .foto{ aspect-ratio:4/5; }
-.duas h2{ margin-bottom:20px; }
-.duas p{ max-width:42ch; color:var(--cinza); }
+
+.corte__fundo{
+  position:absolute; inset:0; display:grid; align-content:center; justify-items:center;
+  text-align:center; padding:0 var(--gut);
+  background:radial-gradient(80% 60% at 50% 50%,#1A1D25 0%,var(--breu) 72%);
+  opacity:calc(.15 + .85 * var(--sep));
+  transform:scale(calc(.94 + .06 * var(--sep)));
+}
+.corte__fundo h2{ font-size:clamp(40px,8.4vw,110px); }
+.corte__fundo h2 em{
+  font-family:var(--serifa); font-style:italic; text-transform:none; font-size:1.12em;
+  background:var(--ouro); -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent; color:var(--latao);
+}
+.corte__texto{ margin-top:24px; max-width:46ch; color:var(--areia); }
+.corte__fundo .btn{ margin-top:34px; }
+
+/* as duas folhas de couro. A diagonal é a mesma nas duas, invertida. */
+.corte__folha{
+  position:absolute; inset:0; z-index:2;
+  background:
+    repeating-linear-gradient(-5.71deg,rgba(0,0,0,.07) 0 3px,transparent 3px 7px),
+    radial-gradient(120% 90% at 30% 20%,#C13B31 0%,#8E2A2A 42%,#3A0E0E 100%);
+  display:grid; will-change:transform;
+}
+.corte__folha--cima{
+  clip-path:polygon(0 0,100% 0,100% calc(50% - var(--desnivel)),0 calc(50% + var(--desnivel)));
+  align-content:center; padding-bottom:34vh;
+  transform:translate3d(calc(var(--sep) * -3vw),calc(var(--sep) * -70vh),0) rotate(calc(var(--sep) * -3deg));
+}
+.corte__folha--baixo{
+  clip-path:polygon(0 calc(50% + var(--desnivel)),100% calc(50% - var(--desnivel)),100% 100%,0 100%);
+  align-content:center; padding-top:34vh;
+  transform:translate3d(calc(var(--sep) * 3vw),calc(var(--sep) * 70vh),0) rotate(calc(var(--sep) * -3deg));
+}
+.corte__frase{
+  display:block; text-align:center;
+  font-family:var(--display); text-transform:uppercase; letter-spacing:-.03em;
+  font-size:clamp(38px,9vw,116px); line-height:.9;
+  color:rgba(255,236,224,.94);
+  text-shadow:0 2px 0 rgba(0,0,0,.18), 0 30px 60px rgba(0,0,0,.35);
+}
+
+/* o fio brilhando: a linha que a tesoura já cortou */
+.corte__fio{
+  position:absolute; z-index:3; left:0; top:calc(50% + var(--desnivel));
+  width:101vw; height:2px; transform-origin:left center;
+  transform:rotate(var(--angulo)) scaleX(var(--p));
+  background:linear-gradient(90deg,rgba(246,227,180,0),var(--latao-luz) 12%,#FFF8E7 60%,var(--latao-luz) 90%);
+  box-shadow:0 0 26px 5px rgba(246,227,180,.55);
+  /* apaga no dobro da velocidade: o fio não pode virar costura no fundo
+     depois que as folhas já saíram */
+  opacity:calc(1 - var(--sep) * 2);
+}
+
+.tesoura{
+  position:absolute; z-index:4; left:0; top:calc(50% + var(--desnivel));
+  width:clamp(86px,11vw,168px); height:auto; color:var(--latao-luz); opacity:0;
+  filter:drop-shadow(0 0 18px rgba(246,227,180,.55));
+  transform:translate3d(calc(var(--p) * 101vw - 50%),calc(var(--p) * -10.1vw - 50%),0) rotate(var(--angulo));
+  will-change:transform;
+}
+.tesoura__parafuso{ fill:currentColor; stroke:none; }
+.tesoura__lamina{ transform-origin:26px 24px; }
+.cortando .tesoura__lamina--a{ animation:abre .42s ease-in-out infinite alternate; }
+.cortando .tesoura__lamina--b{ animation:fecha .42s ease-in-out infinite alternate; }
+@keyframes abre{ to{ transform:rotate(-11deg) } }
+@keyframes fecha{ to{ transform:rotate(11deg) } }
+
+/* Sem as bibliotecas (CDN fora do ar, JS desligado) não existe corte
+   nenhum: a seção deixa de ter três telas de altura e vira uma tela só,
+   já aberta, com o texto à mostra. */
+html:not(.js-cena) .corte{ height:auto; }
+html:not(.js-cena) .corte__palco{ position:static; height:auto; padding-block:var(--secao); }
+html:not(.js-cena) .corte__folha{ display:none; }
+html:not(.js-cena) .corte__fundo{ position:static; opacity:1; transform:none; }
+
+/* ==========================================================================
+   6. O BARBEIRO
+   ========================================================================== */
+
+.profissional{
+  background:
+    radial-gradient(70% 50% at 85% 0%,rgba(184,52,44,.16),transparent 60%),
+    var(--carvao);
+}
+.duas{
+  display:grid; grid-template-columns:.86fr 1.14fr;
+  gap:clamp(30px,5vw,72px); align-items:center;
+}
+.duas .chapa{ aspect-ratio:4/5; }
+.duas h2{ margin-bottom:22px; }
+.duas p{ max-width:44ch; color:var(--areia); font-size:1.05rem; }
 .duas p + p{ margin-top:14px; }
 
-.marcas{ display:flex; flex-wrap:wrap; gap:10px; margin-top:28px; }
+.marcas{ display:flex; flex-wrap:wrap; gap:10px; margin-top:30px; }
 .marcas li{
-  font-family:var(--dado); font-size:12px; letter-spacing:.06em; text-transform:uppercase;
-  padding:8px 15px; border:1px solid var(--linha); border-radius:999px;
+  font-family:var(--dado); font-size:11.5px; letter-spacing:.1em; text-transform:uppercase;
+  padding:9px 16px; border-radius:999px;
+  border:1px solid rgba(199,154,85,.32); color:var(--latao);
+  background:linear-gradient(180deg,rgba(199,154,85,.12),rgba(199,154,85,.03));
 }
 
 /* ==========================================================================
-   6. A BARBEARIA
+   7. A BARBEARIA
    ========================================================================== */
 
 .galeria{
-  display:grid; grid-template-columns:repeat(3,1fr); gap:14px;
-  margin-bottom:clamp(30px,4vw,50px);
+  display:grid; grid-template-columns:repeat(3,1fr); gap:16px;
+  margin-bottom:clamp(34px,4.5vw,58px);
 }
-.galeria .foto{ aspect-ratio:3/4; }
+.galeria .chapa{ aspect-ratio:3/4; transition:transform .4s cubic-bezier(.2,.7,.3,1); }
+.galeria .chapa:hover{ transform:translateY(-6px); }
 
 .local{ display:grid; grid-template-columns:.8fr 1.2fr; gap:clamp(26px,4vw,54px); align-items:start; }
 .local dl{ margin:0; }
 .local dt{
-  font-family:var(--dado); font-size:11.5px; letter-spacing:.12em;
+  font-family:var(--dado); font-size:11px; letter-spacing:.16em;
   text-transform:uppercase; color:var(--cinza);
 }
-.local dd{ margin:8px 0 26px; font-size:16.5px; line-height:1.55; }
+.local dd{ margin:9px 0 26px; font-size:16.5px; line-height:1.55; }
 .local dd:last-child{ margin-bottom:0; }
-.local dd a{ text-decoration:none; border-bottom:1.5px solid var(--latao); }
-.local dd a:hover{ border-bottom-color:var(--carvao); }
+.local dd a{ text-decoration:none; border-bottom:1.5px solid var(--couro); transition:border-color .2s; }
+.local dd a:hover{ border-bottom-color:var(--tinta); }
 .mapa{
   border:0; width:100%; aspect-ratio:16/11; border-radius:var(--raio);
-  filter:grayscale(1) contrast(.94); transition:filter .3s;
+  box-shadow:0 40px 70px -50px #000;
+  filter:grayscale(1) contrast(.95); transition:filter .4s;
 }
 .mapa:hover{ filter:none; }
 
 /* ==========================================================================
-   7. CORTES E AVALIAÇÕES
+   8. CORTES E AVALIAÇÕES
    ========================================================================== */
 
-.cortes{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
-.corte{
-  border-radius:var(--raio); background:#1E2024; overflow:hidden;
-  transition:background .22s;
+.trabalhos{
+  background:
+    radial-gradient(60% 45% at 15% 0%,rgba(199,154,85,.14),transparent 62%),
+    var(--breu);
 }
-.corte:hover{ background:#25272C; }
-.corte svg{ display:block; width:100%; height:auto; }
-.corte h3{ padding:0 20px 22px; font-size:16px; letter-spacing:0; }
+.cortes{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+.corte-item{
+  position:relative; overflow:hidden; border-radius:var(--raio);
+  background:linear-gradient(180deg,#1A1E26 0%,#0D0F14 100%);
+  box-shadow:inset 0 0 0 1px rgba(246,242,233,.07);
+  transform-style:preserve-3d;
+  transition:box-shadow .3s;
+}
+.corte-item::before{
+  content:""; position:absolute; inset:0; opacity:0; transition:opacity .35s;
+  background:radial-gradient(70% 50% at 50% 0%,rgba(199,154,85,.22),transparent 62%);
+}
+.corte-item:hover::before{ opacity:1; }
+.corte-item:hover{ box-shadow:inset 0 0 0 1px rgba(199,154,85,.4), 0 40px 70px -50px #000; }
+.corte-item svg{ display:block; width:100%; height:auto; position:relative; }
+.corte-item h3{ position:relative; padding:0 20px 22px; font-size:16px; }
 
 .notas{
-  display:grid; grid-template-columns:1fr 1fr; gap:clamp(22px,3vw,40px);
-  margin-top:clamp(42px,5vw,66px); padding-top:clamp(34px,4vw,48px);
-  border-top:1px solid #2C2E33;
+  display:grid; grid-template-columns:1fr 1fr; gap:clamp(20px,3vw,34px);
+  margin-top:clamp(44px,5vw,70px);
 }
-.nota p{ font-size:clamp(18px,1.9vw,23px); line-height:1.42; }
+.nota{
+  margin:0; padding:clamp(24px,3vw,34px); border-radius:var(--raio);
+  background:var(--vidro); border:1px solid rgba(246,242,233,.1);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+}
+.nota p{ font-size:clamp(18px,1.9vw,23px); line-height:1.4; }
 .nota footer{
-  margin-top:15px; font-family:var(--dado); font-size:12px;
-  letter-spacing:.06em; text-transform:uppercase; color:var(--latao);
+  margin-top:16px; font-family:var(--dado); font-size:11.5px;
+  letter-spacing:.1em; text-transform:uppercase; color:var(--areia);
 }
-.estrelas{ display:block; margin-bottom:15px; color:var(--latao); letter-spacing:.24em; font-size:13px; }
+.estrelas{ display:block; margin-bottom:16px; color:var(--latao); letter-spacing:.24em; font-size:13px; }
 
 /* ==========================================================================
-   8. AGENDAR E RODAPÉ
+   9. AGENDAR E RODAPÉ
    ========================================================================== */
 
-.chamada{ text-align:center; padding-block:clamp(78px,11vw,140px); }
-.chamada h2{ max-width:15ch; margin-inline:auto; }
-.chamada .botoes{ justify-content:center; margin-top:36px; }
-.redes{ display:flex; justify-content:center; gap:24px; margin-top:40px; }
+.chamada{ padding-block:clamp(60px,8vw,110px); background:var(--breu); }
+.chamada .wrap{
+  text-align:center; border-radius:clamp(24px,4vw,40px);
+  padding:clamp(54px,8vw,110px) clamp(24px,5vw,60px);
+  background:
+    radial-gradient(60% 90% at 50% 0%,rgba(246,227,180,.2),transparent 62%),
+    linear-gradient(165deg,#B8342C 0%,#7A1F1F 46%,#2C0B0B 100%);
+  box-shadow:0 60px 120px -60px rgba(184,52,44,.7), inset 0 1px 0 rgba(255,255,255,.16);
+}
+.chamada h2{ max-width:14ch; margin-inline:auto; font-size:clamp(36px,6.4vw,84px); }
+.chamada__linha{ margin:24px auto 0; max-width:44ch; color:rgba(255,240,232,.8); }
+.chamada .botoes{ justify-content:center; margin-top:38px; }
+.redes{ display:flex; flex-wrap:wrap; justify-content:center; gap:26px; margin-top:44px; }
 .redes a{
-  font-family:var(--dado); font-size:12.5px; letter-spacing:.1em; text-transform:uppercase;
-  text-decoration:none; color:var(--cinza); border-bottom:1px solid var(--linha);
-  padding-bottom:4px; transition:color .18s, border-color .18s;
+  font-family:var(--dado); font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+  text-decoration:none; color:rgba(255,240,232,.72);
+  border-bottom:1px solid rgba(255,240,232,.28); padding-bottom:5px;
+  transition:color .2s, border-color .2s;
 }
-.redes a:hover{ color:var(--carvao); border-bottom-color:var(--carvao); }
+.redes a:hover{ color:#fff; border-bottom-color:#fff; }
 
-.rodape{ background:var(--carvao); color:var(--cal); padding-block:44px; }
-.rodape__linha{
-  display:flex; flex-wrap:wrap; gap:16px 40px; align-items:baseline; justify-content:space-between;
+.rodape{ background:var(--breu); padding-block:40px; border-top:1px solid rgba(246,242,233,.08); }
+.rodape::before{
+  content:""; display:block; height:3px; margin-bottom:38px;
+  background:repeating-linear-gradient(45deg,var(--couro) 0 10px,var(--anil) 10px 20px);
+  opacity:.5;
 }
-.rodape p{ font-family:var(--dado); font-size:12.5px; letter-spacing:.05em; color:#A8A49C; }
-.rodape a{ color:var(--cal); text-decoration:none; border-bottom:1px solid #3A3C41; }
+.rodape__linha{
+  display:flex; flex-wrap:wrap; gap:14px 40px; align-items:baseline; justify-content:space-between;
+}
+.rodape p{ font-family:var(--dado); font-size:12px; letter-spacing:.06em; color:var(--areia); }
+.rodape a{ color:var(--cal); text-decoration:none; border-bottom:1px solid rgba(246,242,233,.2); }
 .rodape a:hover{ border-bottom-color:var(--latao); }
 
 /* ==========================================================================
-   9. TELAS ESTREITAS E MOVIMENTO REDUZIDO
+   10. TELAS ESTREITAS E MOVIMENTO REDUZIDO
    ========================================================================== */
 
-@media (max-width:860px){
-  .hero__grade, .duas, .local{ grid-template-columns:1fr; }
-  .hero .foto, .duas .foto{ aspect-ratio:3/2; }
-  .duas .foto{ order:-1; }
+@media (max-width:960px){
+  .menu{ display:none; }
+  .sanfona{ display:grid; }
+  .hero__grade, .duas, .local{ grid-template-columns:minmax(0,1fr); }
+  .hero__lado{ display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:center; }
+  .hero__lado .chapa{ aspect-ratio:1; }
+  .cartao{ margin:0; width:100%; }
+  .duas .chapa{ order:-1; aspect-ratio:3/2; }
   .cortes, .galeria{ grid-template-columns:repeat(2,1fr); }
-  .galeria .foto:last-child{ grid-column:span 2; aspect-ratio:2; }
+  .galeria .chapa:last-child{ grid-column:span 2; aspect-ratio:2; }
   .notas{ grid-template-columns:1fr; }
+  .corte{ height:260vh; }
 }
 
-@media (max-width:520px){
-  .corte h3{ padding:0 14px 16px; font-size:14px; }
+@media (max-width:620px){
+  .poste{ display:none; }
+  /* no celular a pílula do topo não tem largura para o nome em duas
+     linhas: fica só a marca, o botão e o menu */
+  .marca__nome span{ display:none; }
+  .marca__nome{ font-size:14px; }
+  /* o cartão da agenda vem antes da foto: é ele que faz a pessoa marcar */
+  .cartao{ order:-1; }
+  .hero{ padding-top:112px; }
+  .hero__lado{ grid-template-columns:1fr; }
+  .hero__lado .chapa{ aspect-ratio:16/10; }
+  .hero__tesoura{ left:20%; top:2%; width:130vw; }
   .botoes .btn{ flex:1 1 100%; }
-  /* empilhados: quebrando a linha, a bolinha separadora ficava sozinha no
-     começo da linha de baixo */
-  .fatos{ flex-direction:column; gap:7px; }
-  .fatos li + li{ padding-left:0; }
-  .fatos li + li::before{ display:none; }
-  .redes{ flex-wrap:wrap; gap:16px 22px; }
-  .local dd{ font-size:16px; }
+  .fatos li{ font-size:10.5px; padding:7px 12px; }
+  .corte-item h3{ padding:0 14px 16px; font-size:14px; }
+  .redes{ gap:14px 20px; }
+  /* no celular a folha de couro tem menos altura para atravessar */
+  .corte__folha--cima{ padding-bottom:26vh; }
+  .corte__folha--baixo{ padding-top:26vh; }
+}
+
+/* Abaixo disso a pílula do topo não tem largura para marca + botão +
+   menu. Some o nome: o selo já é a marca, e o botão de agendar vale mais
+   que o nome escrito. */
+@media (max-width:380px){
+  .marca__nome{ display:none; }
+  .topo__pilula{ gap:10px; }
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -370,6 +752,10 @@ h3{ font-size:clamp(17px,1.6vw,21px); letter-spacing:-.02em; }
     animation-duration:.001ms !important; animation-iteration-count:1 !important;
     transition-duration:.001ms !important;
   }
-  .aparece{ opacity:1; transform:none; }
+  .js .aparece{ opacity:1; transform:none; }
   .tesoura{ display:none; }
+  .corte{ height:auto; }
+  .corte__palco{ position:static; height:auto; padding-block:var(--secao); }
+  .corte__folha{ display:none; }
+  .corte__fundo{ position:static; opacity:1; transform:none; }
 }

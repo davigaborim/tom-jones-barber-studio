@@ -8,7 +8,7 @@
 <meta name="description" content="Barbearia com hora marcada na Vila Bandeirante, Campo Grande. Corte personalizado, barba na navalha e atendimento individual. R. Dr. Mario Quintanilha, 57B.">
 <link rel="canonical" href="https://tomjones.com.br/">
 
-<meta name="theme-color" content="#F4F2ED">
+<meta name="theme-color" content="#08090B">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Tom Jones Barber Studio">
 <meta property="og:description" content="Barbearia com hora marcada na Vila Bandeirante, Campo Grande.">
@@ -20,7 +20,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Archivo+Black&family=DM+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Archivo+Black&family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 
@@ -32,6 +32,13 @@
      que a máquina troca de faixa. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
+    <!-- o latão, que é a única cor que brilha no site -->
+    <linearGradient id="ouro" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F6E3B4"/>
+      <stop offset=".45" stop-color="#C79A55"/>
+      <stop offset="1" stop-color="#7E5F2C"/>
+    </linearGradient>
+
     <path id="silhueta" d="M110 34C84 35 63 53 58 80c-2 10-3 15-6 21c-3 6-10 13-12 18c-2 4 2 6 7 7c4 1 7 2 8 6c1 4-4 5-4 9c0 4 5 5 6 10c1 5-1 9 3 15c6 8 18 14 30 16c6 1 10 4 10 10v14c0 8-12 12-26 16l-14 28h110l-13-26c-14-5-23-10-23-20v-26c4-10 12-20 18-30c10-16 16-36 14-58C163 56 138 34 110 34Z"/>
 
     <g id="rosto">
@@ -57,67 +64,166 @@
     <clipPath id="k-social"><path d="M200 0 200 180 120 180C104 176 97 170 94 152 88 118 76 96 62 80 56 73 52 68 51 62L51 0Z"/></clipPath>
     <clipPath id="k-pompadour"><path d="M200 0 200 172 118 172C104 166 97 160 94 142 88 108 76 88 62 74 56 67 52 62 51 56L51 0Z"/></clipPath>
     <clipPath id="k-maquina"><path d="M200 0 200 176 120 176C106 170 99 164 96 146 90 114 78 92 64 76 58 69 54 64 53 58L53 0Z"/></clipPath>
+
+    <!-- a tesoura, desenhada uma vez e usada em dois tamanhos -->
+    <g id="tesoura-desenho">
+      <g class="tesoura__lamina tesoura__lamina--a">
+        <path d="M26 24 49 13"/><path d="M26 24 15 18"/><circle cx="9.5" cy="14" r="5.6"/>
+      </g>
+      <g class="tesoura__lamina tesoura__lamina--b">
+        <path d="M26 24 49 35"/><path d="M26 24 15 30"/><circle cx="9.5" cy="34" r="5.6"/>
+      </g>
+      <circle class="tesoura__parafuso" cx="26" cy="24" r="2.6"/>
+    </g>
   </defs>
 </svg>
 
+<!-- barra de progresso: as listras do poste andando conforme a página desce -->
+<div class="progresso" aria-hidden="true"><span data-progresso></span></div>
+
 <header class="topo">
-  <div class="wrap topo__linha">
-    <a class="marca" href="#">Tom Jones <span>barbearia</span></a>
-    <a class="btn btn--solido btn--pq" href="#" data-reservas>Agendar</a>
+  <div class="topo__pilula">
+    <a class="marca" href="#">
+      <span class="selo" aria-hidden="true"><i></i></span>
+      <span class="marca__nome">Tom Jones<span>barber studio</span></span>
+    </a>
+
+    <nav class="menu" aria-label="Seções do site">
+      <a href="#profissional">O barbeiro</a>
+      <a href="#cortes">Cortes</a>
+      <a href="#barbearia">Onde fica</a>
+    </nav>
+
+    <a class="btn btn--ouro btn--pq" href="#" data-reservas>
+      <span class="pulso" data-pulso hidden></span>Agendar
+    </a>
+
+    <button class="sanfona" type="button" aria-expanded="false" aria-controls="gaveta" aria-label="Abrir menu">
+      <span></span><span></span>
+    </button>
   </div>
 </header>
 
+<!-- menu de tela cheia do celular -->
+<div class="gaveta" id="gaveta" hidden>
+  <nav aria-label="Menu">
+    <a href="#profissional">O barbeiro</a>
+    <a href="#cortes">Cortes</a>
+    <a href="#barbearia">Onde fica</a>
+    <a href="#" data-reservas>Agendar horário</a>
+    <a href="#" data-zap>WhatsApp</a>
+  </nav>
+  <p class="gaveta__pe">R. Dr. Mario Quintanilha, 57B<br>Vila Bandeirante, Campo Grande</p>
+</div>
+
 <main id="conteudo">
 
+  <!-- ============================ ABERTURA ============================ -->
   <section class="hero">
+    <div class="hero__ceu" aria-hidden="true">
+      <span class="halo halo--couro"></span>
+      <span class="halo halo--latao"></span>
+      <svg class="hero__tesoura" viewBox="0 0 58 48" fill="none" stroke="currentColor"
+           stroke-width="1.1" stroke-linecap="round"><use href="#tesoura-desenho"/></svg>
+    </div>
+
+    <div class="poste" aria-hidden="true"><span></span></div>
+
     <div class="wrap hero__grade">
-      <div>
-        <h1>Corte com<br>hora marcada.</h1>
+      <div class="hero__texto">
+        <h1 class="titulo">
+          <span class="titulo__linha">Corte</span>
+          <span class="titulo__linha">com hora</span>
+          <span class="titulo__linha"><em>marcada<span class="ponto">.</span></em></span>
+        </h1>
+
         <p class="hero__linha">Um barbeiro, uma cadeira. Você escolhe o horário e ele é seu.</p>
+
         <div class="botoes">
-          <a class="btn btn--solido" href="#" data-reservas>Agendar horário</a>
-          <a class="btn" href="#" data-zap>WhatsApp</a>
+          <a class="btn btn--ouro btn--gd" href="#" data-reservas>Agendar horário</a>
+          <a class="btn btn--vidro btn--gd" href="#" data-zap>WhatsApp</a>
         </div>
+
         <ul class="fatos">
           <li>Terça a sábado</li>
           <li>9h às 19h</li>
-          <li>5,0 no Google</li>
+          <li><b>5,0</b> no Google</li>
         </ul>
       </div>
 
-      <figure class="foto">
-        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6"
-             stroke-linecap="round" stroke-linejoin="round" style="color:#F4F2ED">
-          <path d="M13 20v-5a5 5 0 0 1 5-5h12a5 5 0 0 1 5 5v5"/>
-          <rect x="10" y="20" width="28" height="11" rx="3"/>
-          <path d="M17 31v8M31 31v8M13 39h22M24 10V6"/>
-          <path d="M8 24H5m38 0h-3"/>
-        </svg>
-      </figure>
+      <div class="hero__lado">
+        <figure class="chapa">
+          <svg viewBox="0 0 48 48" fill="none" stroke="url(#ouro)" stroke-width="1.3"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13 20v-5a5 5 0 0 1 5-5h12a5 5 0 0 1 5 5v5"/>
+            <rect x="10" y="20" width="28" height="11" rx="3"/>
+            <path d="M17 31v8M31 31v8M13 39h22M24 10V6"/>
+            <path d="M8 24H5m38 0h-3"/>
+          </svg>
+          <figcaption>a cadeira</figcaption>
+        </figure>
+
+        <!-- o cartão fala com a agenda de verdade: enquanto o servidor não
+             responde, fica valendo o horário escrito à mão -->
+        <aside class="cartao" data-agenda>
+          <p class="cartao__rotulo"><span class="pulso" data-pulso hidden></span><span data-estado>Agenda aberta</span></p>
+          <p class="cartao__hora" data-quando>terça a sábado</p>
+          <p class="cartao__nota" data-nota>9h às 19h · hora marcada, sem fila</p>
+          <a class="btn btn--vidro btn--largo" href="#" data-reservas>Ver horários livres</a>
+        </aside>
+      </div>
+    </div>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__trilho" data-ticker>
+        <span class="ticker__item">Corte personalizado <b>R$ 50</b></span>
+        <span class="ticker__item">Barba na navalha <b>R$ 40</b></span>
+        <span class="ticker__item">Corte + barba <b>R$ 85</b></span>
+        <span class="ticker__item">Corte infantil <b>R$ 45</b></span>
+        <span class="ticker__item">Pezinho <b>R$ 25</b></span>
+        <span class="ticker__item">Sobrancelha <b>R$ 20</b></span>
+      </div>
     </div>
   </section>
 
-  <div class="emenda" aria-hidden="true">
-    <svg class="tesoura" viewBox="0 0 52 48" fill="none" stroke="currentColor"
-         stroke-width="3.2" stroke-linecap="round">
-      <g class="tesoura__lamina tesoura__lamina--a">
-        <path d="M26 24 48 14"/><path d="M26 24 15 18"/><circle cx="9" cy="14" r="5.4"/>
-      </g>
-      <g class="tesoura__lamina tesoura__lamina--b">
-        <path d="M26 24 48 34"/><path d="M26 24 15 30"/><circle cx="9" cy="34" r="5.4"/>
-      </g>
-      <circle cx="26" cy="24" r="2.4" fill="currentColor" stroke="none"/>
-    </svg>
-  </div>
+  <!-- ======================== O CORTE NA TELA ========================
+       Três telas de rolagem para um gesto só: a tesoura atravessa a
+       página inteira, o couro se abre nos dois lados e o que estava
+       embaixo aparece. É a peça grande do site. -->
+  <section class="corte" aria-labelledby="corte-titulo">
+    <div class="corte__palco">
+      <div class="corte__fundo">
+        <h2 id="corte-titulo">Seu horário<br>é <em>seu<span class="ponto">.</span></em></h2>
+        <p class="corte__texto">Nada de chegar e esperar. A cadeira já está reservada no seu nome quando você abre a porta.</p>
+        <a class="btn btn--ouro btn--gd" href="#" data-reservas>Escolher meu horário</a>
+      </div>
 
-  <section class="secao secao--branca profissional" id="profissional">
+      <div class="corte__folha corte__folha--cima" aria-hidden="true">
+        <span class="corte__frase">Um barbeiro</span>
+      </div>
+      <div class="corte__folha corte__folha--baixo" aria-hidden="true">
+        <span class="corte__frase">Uma cadeira</span>
+      </div>
+
+      <span class="corte__fio" aria-hidden="true"></span>
+
+      <svg class="tesoura" viewBox="0 0 58 48" fill="none" stroke="currentColor"
+           stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+        <use href="#tesoura-desenho"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ============================ O BARBEIRO ============================ -->
+  <section class="secao profissional" id="profissional">
     <div class="wrap duas">
-      <figure class="foto foto--couro aparece">
-        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6"
-             stroke-linecap="round" stroke-linejoin="round" style="color:#F4F2ED">
+      <figure class="chapa chapa--couro aparece">
+        <svg viewBox="0 0 48 48" fill="none" stroke="url(#ouro)" stroke-width="1.3"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="24" cy="15" r="7"/>
           <path d="M10 41v-3a10 10 0 0 1 10-10h8a10 10 0 0 1 10 10v3"/>
         </svg>
+        <figcaption>o Tom</figcaption>
       </figure>
 
       <div class="aparece">
@@ -133,7 +239,8 @@
     </div>
   </section>
 
-  <section class="secao" id="barbearia">
+  <!-- =========================== A BARBEARIA =========================== -->
+  <section class="secao secao--clara" id="barbearia">
     <div class="wrap">
       <div class="cabeca aparece">
         <h2>A barbearia</h2>
@@ -141,25 +248,28 @@
       </div>
 
       <div class="galeria aparece">
-        <figure class="foto foto--carvao">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6"
-               stroke-linecap="round" style="color:#F4F2ED">
+        <figure class="chapa chapa--carvao">
+          <svg viewBox="0 0 48 48" fill="none" stroke="url(#ouro)" stroke-width="1.3"
+               stroke-linecap="round" aria-hidden="true">
             <rect x="8" y="8" width="32" height="24" rx="3"/>
             <path d="M8 20h32M20 8v24M32 8v24M18 40h12M24 32v8"/>
           </svg>
+          <figcaption>o espelho</figcaption>
         </figure>
-        <figure class="foto">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6"
-               stroke-linecap="round" stroke-linejoin="round" style="color:#F4F2ED">
+        <figure class="chapa chapa--anil">
+          <svg viewBox="0 0 48 48" fill="none" stroke="url(#ouro)" stroke-width="1.3"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M10 34 34 10l5 5L15 39z"/><path d="M8 36l6 6"/>
           </svg>
+          <figcaption>a navalha</figcaption>
         </figure>
-        <figure class="foto foto--couro">
-          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6"
-               stroke-linecap="round" stroke-linejoin="round" style="color:#F4F2ED">
+        <figure class="chapa chapa--couro">
+          <svg viewBox="0 0 48 48" fill="none" stroke="url(#ouro)" stroke-width="1.3"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <ellipse cx="24" cy="14" rx="9" ry="8"/>
             <path d="M18 22h12l-2 20h-8z"/>
           </svg>
+          <figcaption>a bancada</figcaption>
         </figure>
       </div>
 
@@ -184,15 +294,16 @@
     </div>
   </section>
 
-  <section class="secao secao--escura trabalhos" id="cortes">
+  <!-- ============================= OS CORTES ============================= -->
+  <section class="secao trabalhos" id="cortes">
     <div class="wrap">
       <div class="cabeca aparece">
         <h2>Cortes</h2>
         <p>Traga a referência. O corte sai pelo seu rosto, não pelo catálogo.</p>
       </div>
 
-      <ul class="cortes aparece">
-        <li class="corte">
+      <ul class="cortes">
+        <li class="corte-item aparece" data-inclina>
           <svg viewBox="4 4 192 202" role="img" aria-label="Fade baixo">
             <use href="#rosto"/>
             <g clip-path="url(#k-cabeca)">
@@ -205,7 +316,7 @@
           </svg>
           <h3>Fade baixo</h3>
         </li>
-        <li class="corte">
+        <li class="corte-item aparece" data-inclina>
           <svg viewBox="4 4 192 202" role="img" aria-label="Fade alto">
             <use href="#rosto"/>
             <g clip-path="url(#k-cabeca)">
@@ -218,7 +329,7 @@
           </svg>
           <h3>Fade alto</h3>
         </li>
-        <li class="corte">
+        <li class="corte-item aparece" data-inclina>
           <svg viewBox="4 4 192 202" role="img" aria-label="Undercut">
             <use href="#rosto"/>
             <g clip-path="url(#k-cabeca)">
@@ -232,7 +343,7 @@
           </svg>
           <h3>Undercut</h3>
         </li>
-        <li class="corte">
+        <li class="corte-item aparece" data-inclina>
           <svg viewBox="4 4 192 202" role="img" aria-label="Social com risco">
             <use href="#rosto"/>
             <g clip-path="url(#k-cabeca)">
@@ -242,11 +353,11 @@
               <rect x="0" y="160" width="200" height="60" fill="#7A5B2E"/>
             </g>
             </g>
-          <path stroke="#1E2024" stroke-width="4" stroke-linecap="round" fill="none" d="M74 88c24-9 50-7 72 6"/>
+          <path stroke="#101216" stroke-width="4" stroke-linecap="round" fill="none" d="M74 88c24-9 50-7 72 6"/>
           </svg>
           <h3>Social com risco</h3>
         </li>
-        <li class="corte">
+        <li class="corte-item aparece" data-inclina>
           <svg viewBox="4 4 192 202" role="img" aria-label="Pompadour">
             <use href="#rosto"/>
             <g clip-path="url(#k-cabeca-topete)">
@@ -257,7 +368,7 @@
           </svg>
           <h3>Pompadour</h3>
         </li>
-        <li class="corte">
+        <li class="corte-item aparece" data-inclina>
           <svg viewBox="4 4 192 202" role="img" aria-label="Máquina baixa">
             <use href="#rosto"/>
             <g clip-path="url(#k-cabeca)">
@@ -285,12 +396,14 @@
     </div>
   </section>
 
+  <!-- ============================== AGENDAR ============================== -->
   <section class="chamada" id="agendar">
     <div class="wrap">
       <h2>Marque seu horário</h2>
+      <p class="chamada__linha">A agenda abre com 30 dias de antecedência e fecha sozinha quando o horário é seu.</p>
       <div class="botoes">
-        <a class="btn btn--solido" href="#" data-reservas>Ver horários livres</a>
-        <a class="btn" href="#" data-zap>WhatsApp</a>
+        <a class="btn btn--ouro btn--gd" href="#" data-reservas>Ver horários livres</a>
+        <a class="btn btn--vidro btn--gd" href="#" data-zap>WhatsApp</a>
       </div>
       <nav class="redes">
         <a href="https://instagram.com" target="_blank" rel="noopener">Instagram</a>
@@ -328,7 +441,18 @@
 }
 </script>
 
+<!-- As bibliotecas são enfeite: se nenhuma carregar, a página continua
+     inteira e o cena.js simplesmente não roda. O que é essencial (links,
+     telefone, agenda ao vivo, menu) mora no main.js, que não depende de
+     nada. -->
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/split-type@0.3.4/umd/index.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js"></script>
+
 <script src="js/dados.js"></script>
 <script src="js/main.js"></script>
+<script defer src="js/cena.js"></script>
 </body>
 </html>

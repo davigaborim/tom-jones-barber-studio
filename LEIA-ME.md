@@ -10,7 +10,7 @@ hospedagem arrastando os arquivos.
 **1. Preços e duração.** Os valores que estão no ar hoje foram estimados por
 mim, não vieram do Tom. Confirme os seis antes de publicar. Eles vivem em
 `../reservas/barbearias/tom-jones.json`, no bloco `servicos`, e o site puxa de
-lá.
+lá — inclusive a faixa de preços que corre embaixo da abertura.
 
 **2. Horário de funcionamento.** Está como terça a sexta das 9h às 19h e sábado
 das 8h às 18h. Isso saiu do "fecha 19:00" do Google, o resto é suposição.
@@ -18,7 +18,7 @@ Confirme antes de publicar: aparece em três lugares (a lista da abertura, o
 bloco "A barbearia" e os dados estruturados no fim do `index.html`) e mais uma
 vez em `expediente`, no JSON da agenda.
 
-**3. As fotos.** Hoje são blocos coloridos com um desenho no meio. São
+**3. As fotos.** Hoje são blocos com um ferro desenhado em latão no meio. São
 placeholders desenhados de propósito, para o site não parecer quebrado antes
 das fotos chegarem. Como trocar está logo abaixo.
 
@@ -27,13 +27,39 @@ das fotos chegarem. Como trocar está logo abaixo.
 
 ---
 
+## Como rodar aqui, com a agenda de verdade
+
+São dois servidores, os dois na pasta `../reservas`:
+
+```
+cd ../reservas
+npm start     # a agenda, em http://localhost:3000/tom-jones
+npm run site  # este site, em http://localhost:5173
+```
+
+Abrir o `index.html` com duplo clique também funciona, mas aí o navegador trata
+o arquivo como origem "null" e **bloqueia a conversa com a agenda**: o cartão
+"próximo horário livre" e os preços da faixa ficam com o texto escrito à mão.
+Com o `npm run site` a situação é a mesma do ar — um site num endereço falando
+com o servidor em outro.
+
+O `main.js` descobre sozinho para onde mandar quem clica em "Agendar":
+
+| Onde está aberto | Para onde vai |
+|---|---|
+| `localhost` | `http://localhost:3000/tom-jones` |
+| `*.github.io` | a pasta `reservas/`, que é a demonstração estática |
+| no ar | o endereço escrito em `js/dados.js` → `reservas` |
+
+---
+
 ## Como trocar as fotos
 
-Cada foto é uma `<figure class="foto">` com um desenho dentro. Para trocar,
+Cada foto é uma `<figure class="chapa">` com um desenho dentro. Para trocar,
 coloque uma `<img>` como primeiro filho e apague o `<svg>`:
 
 ```html
-<figure class="foto">
+<figure class="chapa">
   <img src="images/tom.jpg" alt="Tom cortando o cabelo de um cliente">
 </figure>
 ```
@@ -69,21 +95,41 @@ JavaScript, e o Google precisa ler os dados estruturados sem executar script.
 Os números escritos à mão são a cópia que aparece se o JS não carregar; quando
 ele carrega, o `main.js` reescreve tudo a partir do `dados.js`.
 
+**O horário de funcionamento tem um lugar só.** O ponto verde de "aberto agora"
+não repete o expediente em lugar nenhum: ele lê os dados estruturados que já
+estão no fim do `index.html` e compara com a hora de Campo Grande, não com a do
+aparelho de quem está olhando. Mudou o horário no JSON-LD, mudou o ponto.
+
 ---
 
 ## Sobre o desenho do site
 
-**Sem degradê.** Toda cor é chapada. A paleta são os materiais da barbearia:
-couro da cadeira (`--couro`), azul de letreiro esmaltado (`--anil`), latão dos
-ferros (`--latao`) e cal de parede (`--cal`). Os contrastes estão anotados no
-topo do `css/style.css`; o latão reprova em texto pequeno sobre fundo claro e
-por isso só aparece em bolinha, borda e texto sobre o escuro.
+**A barbearia à noite.** Fundo quase preto, luz quente batendo no latão dos
+ferros e no couro da cadeira. Toda cor tem degradê, brilho ou vidro; a única
+coisa que brilha de verdade é o latão, e ele marca sempre a mesma coisa: o
+caminho para agendar. Uma seção no meio (a barbearia) inverte para fundo claro,
+para a página não virar um bloco escuro só.
 
-**A tesoura.** É a única animação grande. A seção do Tom entra com a borda de
-cima na diagonal, e a tesoura percorre essa diagonal conforme a página desce.
-Ela anda por `translate3d`, que a placa de vídeo resolve sozinha. A versão
-anterior movia um fundo listrado, o que obriga o navegador a repintar a página
-inteira a cada quadro, e era isso que travava no celular.
+**A tesoura corta a tela inteira.** É a peça grande. A seção `.corte` tem três
+telas de altura e o palco fica grudado no topo enquanto a rolagem vira um
+número de 0 a 1:
+
+| Rolagem | O que acontece |
+|---|---|
+| 0 → 0,50 | a tesoura atravessa a tela na diagonal e o fio acende atrás dela |
+| 0,50 → 0,86 | as duas folhas de couro se afastam e sai o que estava embaixo |
+| 0,86 → 1 | pausa, para dar tempo de ler |
+
+O truque que faz isso funcionar em qualquer tela sem uma conta de ângulo em
+JavaScript: o desnível da diagonal é medido em `vw` dos dois lados
+(`--desnivel`), então a inclinação da linha é sempre a mesma e a tesoura anda
+exatamente em cima dela. O JavaScript só escreve duas variáveis, `--p` e
+`--sep`; o desenho inteiro é CSS.
+
+**O cartão da abertura fala com a agenda.** "Próximo horário livre — hoje,
+13:30" não é texto escrito: vem do mesmo servidor que recebe as reservas. Se o
+servidor não responder, o cartão volta a mostrar o horário escrito à mão e
+ninguém percebe.
 
 **Os cortes.** Os seis desenhos são o mesmo rosto com cabelos diferentes. O
 degradê da máquina é feito com faixas chapadas, e não com gradiente, porque um
@@ -92,4 +138,28 @@ passa por dois recortes, e o segundo é a silhueta da cabeça, o que garante que
 nenhum cabelo vaze do crânio.
 
 **Movimento reduzido.** Quem tem "reduzir animações" ligado no celular não vê a
-tesoura nem as entradas de bloco. É automático.
+tesoura, nem as entradas de bloco, nem a rolagem com inércia. A seção do corte
+vira uma tela só, já aberta. É automático.
+
+---
+
+## As bibliotecas
+
+Cinco, todas por CDN, todas com `defer`, todas **enfeite**:
+
+| Biblioteca | Para quê |
+|---|---|
+| GSAP + ScrollTrigger | o corte na tela, o parallax da abertura, a faixa de preços |
+| Lenis | a rolagem com inércia |
+| SplitType | os títulos de seção entrando palavra por palavra |
+| Vanilla-tilt | os cartões de corte inclinando no mouse |
+
+A divisão é proposital e vale manter:
+
+- **`js/main.js` não depende de nada.** Contato, link da agenda, menu do
+  celular, ponto de "aberto agora", cartão do próximo horário e faixa de
+  preços. Se as bibliotecas não carregarem, tudo isso continua funcionando.
+- **`js/cena.js` desiste na primeira linha** se o GSAP não estiver lá. A página
+  fica parada, e só.
+
+Por isso nada de essencial pode entrar no `cena.js`.

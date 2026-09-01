@@ -1,116 +1,210 @@
 /* ==========================================================================
    Agenda. Mesmos tokens do site da barbearia: quem clica em "agendar" não
-   pode sentir que caiu num sistema de outra empresa.
+   pode sentir que caiu num sistema de outra empresa. Mesmo breu, mesmo
+   latão, mesmo vidro.
 
-   A tela toda cabe numa regra: o que está escolhido fica cheio de cor, o
-   que não está fica com contorno. Nada mais precisa ser explicado.
+   A tela toda cabe numa regra: o que está escolhido fica em latão cheio,
+   o que não está fica em vidro com contorno. Nada mais precisa ser
+   explicado.
    ========================================================================== */
 
 :root{
-  --carvao:#16171A;
-  --cinza:#6E6A64;
-  --linha:#E2DED6;
-  --cal:#F4F2ED;
-  --porcelana:#FFFFFF;
+  --breu:#08090B;
+  --carvao:#101216;
+  --cal:#F6F2E9;
+  --areia:#A9A296;            /* texto fraco: 7,4:1 no carvão */
+  --linha:rgba(246,242,233,.12);
+  --linha-forte:rgba(246,242,233,.28);
+
   --couro:#8E2A2A;
-  --couro-fundo:#761F1F;
-  --anil:#1F3A6E;
-  --latao:#A9803F;
-  --verde:#2F7D57;
+  --couro-vivo:#B8342C;
+  --anil:#2E4E8C;
+  --latao:#C79A55;            /* 7,3:1 no carvão */
+  --latao-luz:#F6E3B4;
+  --verde:#3DD68C;
+
+  --ouro:linear-gradient(135deg,#F6E3B4 0%,#C79A55 46%,#8A6835 100%);
+  --vidro:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));
 
   --display:"Archivo Black","Arial Black",system-ui,sans-serif;
   --corpo:"Archivo","Segoe UI",system-ui,sans-serif;
   --dado:"DM Mono",ui-monospace,"Courier New",monospace;
-  --raio:12px;
+  --raio:14px;
 }
 
 *,*::before,*::after{ box-sizing:border-box; }
 
-html{ -webkit-text-size-adjust:100%; }
+html{ -webkit-text-size-adjust:100%; background:var(--breu); }
 
 body{
-  margin:0; background:var(--cal); color:var(--carvao);
+  margin:0; background:var(--breu); color:var(--cal);
   font-family:var(--corpo); font-size:16.5px; line-height:1.55;
   -webkit-font-smoothing:antialiased;
+  /* a mesma luz quente do site, vista de longe */
+  background-image:
+    radial-gradient(70% 40% at 85% -6%,rgba(184,52,44,.3),transparent 62%),
+    radial-gradient(60% 36% at 5% 4%,rgba(199,154,85,.16),transparent 60%);
+  background-repeat:no-repeat;
 }
 
-.folha{ width:min(680px,92vw); margin-inline:auto; padding-bottom:64px; }
+/* a listra do poste de barbeiro fechando o topo da página */
+body::before{
+  content:""; position:fixed; inset:0 0 auto 0; height:3px; z-index:5;
+  background:repeating-linear-gradient(45deg,var(--latao) 0 9px,var(--couro-vivo) 9px 18px);
+  opacity:.85;
+}
+
+.folha{ position:relative; width:min(680px,92vw); margin-inline:auto; padding-bottom:64px; }
 
 a{ color:inherit; }
 ul{ margin:0; padding:0; list-style:none; }
-:focus-visible{ outline:3px solid var(--anil); outline-offset:3px; border-radius:6px; }
-::selection{ background:var(--couro); color:var(--porcelana); }
+:focus-visible{ outline:2px solid var(--latao-luz); outline-offset:3px; border-radius:6px; }
+::selection{ background:var(--latao); color:#1A1204; }
 
 h1,h2{ margin:0; font-family:var(--display); font-weight:400; text-transform:uppercase;
-       letter-spacing:-.028em; line-height:1; }
-h1{ font-size:clamp(25px,5.4vw,42px); }
+       letter-spacing:-.03em; line-height:1; }
+h1{ font-size:clamp(27px,5.6vw,44px); }
 p{ margin:0; }
 
 /* ------------------------------ topo ------------------------------ */
 
 .topo{
   display:flex; align-items:center; justify-content:space-between; gap:16px;
-  padding-block:22px 30px;
+  padding-block:26px 32px;
 }
-.topo h2{ font-size:15px; max-width:22ch; }
+.topo h2{ font-size:15px; max-width:30ch; }
 .topo h2 span{
-  display:block; font-family:var(--dado); font-size:10px;
-  letter-spacing:.24em; color:var(--cinza); margin-top:5px; text-transform:uppercase;
+  display:block; font-family:var(--dado); font-size:9.5px;
+  letter-spacing:.22em; color:var(--latao); margin-top:6px; text-transform:uppercase;
 }
 .voltar{ font-family:var(--dado); font-size:12px; letter-spacing:.08em;
-         text-transform:uppercase; color:var(--cinza); text-decoration:none;
-         white-space:nowrap; flex:none; }
-.voltar:hover{ color:var(--carvao); }
+         text-transform:uppercase; color:var(--areia); text-decoration:none;
+         white-space:nowrap; flex:none; border-bottom:1px solid var(--linha);
+         padding-bottom:4px; transition:color .18s, border-color .18s; }
+.voltar:hover{ color:var(--cal); border-bottom-color:var(--latao); }
 
 /* ----------------------------- passos -----------------------------
    O rótulo do passo é curto de propósito. A instrução está no próprio
    botão: se ele parece clicável, não precisa de frase mandando clicar. */
 
-.passo{ margin-bottom:30px; }
+/* a margem de rolagem é o respiro que sobra acima do passo quando a
+   página se arrasta até ele */
+.passo{ margin-bottom:32px; scroll-margin-top:22px; }
 .passo[hidden]{ display:none; }
+
+/* O passo entra subindo. Em tela grande a página não tem para onde
+   rolar, e sem este movimento a pessoa escolhia o serviço e não via que
+   alguma coisa tinha acontecido. */
+[data-passo]:not([hidden]){ animation:passoEntra .45s cubic-bezier(.2,.7,.3,1) both; }
+@keyframes passoEntra{ from{ opacity:0; transform:translateY(16px) } }
 .passo > h3{
   margin:0 0 12px; font-family:var(--dado); font-weight:400;
-  font-size:11.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--cinza);
+  font-size:11.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--areia);
 }
 
-/* ---------------------------- serviços ---------------------------- */
+/* ---------------------------- serviços ----------------------------
+   Cartões, e não linhas de uma tabela: a lista antiga parecia um cardápio
+   impresso e ninguém percebia que dava para clicar. Cada cartão tem
+   sombra, se levanta no hover e mostra a bolinha de escolha à esquerda —
+   três sinais de "isto é um botão" antes de qualquer instrução escrita. */
 
-.servicos{ border:1px solid var(--linha); border-radius:var(--raio); overflow:hidden; background:var(--porcelana); }
+.servicos{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+
+/* Escolhido o serviço, os outros cinco saem da tela. São mais de 700px
+   de cartão no celular: sem recolher, o passo seguinte abria lá embaixo
+   e a página não tinha altura para se arrastar até ele. O "trocar" ao
+   lado do rótulo traz todos de volta. */
+.servicos--escolhido{ grid-template-columns:1fr; }
+/* o que some é o <li>, não o botão: escondendo só o botão, a célula
+   vazia continuaria ocupando lugar na grade */
+.servicos--escolhido li:has(.servico[aria-pressed="false"]){ display:none; }
+
+.trocar{
+  margin-left:10px; padding:4px 12px; cursor:pointer;
+  border:1px solid var(--linha-forte); border-radius:999px;
+  background:transparent; color:var(--areia);
+  font-family:var(--dado); font-size:10.5px; letter-spacing:.14em; text-transform:uppercase;
+  transition:color .18s, border-color .18s;
+}
+.trocar:hover{ color:var(--cal); border-color:var(--cal); }
+.trocar[hidden]{ display:none; }
+
 .servico{
-  display:flex; align-items:baseline; gap:14px; width:100%;
-  padding:16px 18px; border:0; border-bottom:1px solid var(--linha);
-  background:none; color:inherit; font:inherit; text-align:left; cursor:pointer;
-  transition:background .15s;
+  display:flex; align-items:flex-start; gap:14px; width:100%; height:100%;
+  padding:18px; cursor:pointer; text-align:left;
+  border:1px solid var(--linha); border-radius:18px;
+  background:var(--vidro); color:inherit; font:inherit;
+  box-shadow:0 26px 50px -44px #000;
+  transition:transform .2s cubic-bezier(.2,.7,.3,1), border-color .2s, background .2s, box-shadow .25s;
 }
-.servicos li:last-child .servico{ border-bottom:0; }
-.servico:hover{ background:var(--cal); }
-.servico__nome{ font-weight:500; }
-.servico__min{ font-family:var(--dado); font-size:12.5px; color:var(--cinza); }
-.servico__preco{ margin-left:auto; font-family:var(--dado); font-size:15px; }
-.servico[aria-pressed="true"]{ background:var(--couro); color:var(--porcelana); }
-.servico[aria-pressed="true"] .servico__min{ color:rgba(255,255,255,.72); }
-.servico[aria-pressed="true"]:hover{ background:var(--couro-fundo); }
+.servico:hover{
+  transform:translateY(-3px); border-color:var(--linha-forte);
+  background:rgba(255,255,255,.08); box-shadow:0 30px 55px -40px #000;
+}
+
+/* a bolinha que vira marca de escolhido */
+.servico__marca{
+  flex:none; width:22px; height:22px; margin-top:2px; border-radius:50%;
+  border:1.5px solid var(--linha-forte); display:grid; place-items:center;
+  transition:background .2s, border-color .2s;
+}
+.servico__marca::after{
+  content:""; width:9px; height:5px; margin-top:-2px;
+  border-left:2px solid var(--latao-luz); border-bottom:2px solid var(--latao-luz);
+  transform:rotate(-45deg); opacity:0; transition:opacity .18s;
+}
+
+.servico__corpo{ flex:1; min-width:0; }
+.servico__topo{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+.servico__nome{ font-weight:600; letter-spacing:-.01em; }
+.servico__preco{ font-family:var(--dado); font-size:15px; color:var(--latao); white-space:nowrap; }
+.servico__min{
+  display:block; margin-top:3px;
+  font-family:var(--dado); font-size:12px; letter-spacing:.06em; color:var(--areia);
+}
+.servico__desc{ display:block; margin-top:9px; font-size:14px; line-height:1.45; color:var(--areia); }
+
+/* escolhido = latão cheio. É a única coisa dourada da tela por vez. */
+.servico[aria-pressed="true"]{
+  background:var(--ouro); border-color:transparent; color:#221803;
+  box-shadow:0 20px 40px -20px rgba(199,154,85,.75);
+}
+.servico[aria-pressed="true"] .servico__min,
+.servico[aria-pressed="true"] .servico__desc,
+.servico[aria-pressed="true"] .servico__preco{ color:#4A3610; }
+.servico[aria-pressed="true"] .servico__marca{ background:#221803; border-color:#221803; }
+.servico[aria-pressed="true"] .servico__marca::after{ opacity:1; }
+.servico[aria-pressed="true"]:hover{ filter:brightness(1.04); background:var(--ouro); }
 
 /* ------------------------------ dias ------------------------------ */
 
-.dias{ display:flex; gap:8px; overflow-x:auto; padding-bottom:8px; scroll-snap-type:x proximate; }
+/* a barra de rolagem é fina e de latão: a barra clara do sistema, no meio
+   do fundo escuro, aparece mais que os dias */
+.dias{
+  display:flex; gap:8px; overflow-x:auto; padding-bottom:8px; scroll-snap-type:x proximate;
+  scrollbar-width:thin; scrollbar-color:rgba(199,154,85,.55) transparent;
+}
+.dias::-webkit-scrollbar{ height:6px; }
+.dias::-webkit-scrollbar-track{ background:transparent; }
+.dias::-webkit-scrollbar-thumb{ background:rgba(199,154,85,.55); border-radius:999px; }
 .dia{
   flex:none; width:66px; padding:11px 6px 12px; cursor:pointer;
   border:1px solid var(--linha); border-radius:var(--raio);
-  background:var(--porcelana); color:inherit; font:inherit; text-align:center;
-  scroll-snap-align:start; transition:border-color .15s, background .15s;
+  background:var(--vidro); color:inherit; font:inherit; text-align:center;
+  scroll-snap-align:start; transition:border-color .18s, background .18s, transform .18s;
 }
-.dia:hover:not(:disabled){ border-color:var(--carvao); }
+.dia:hover:not(:disabled){ border-color:var(--linha-forte); transform:translateY(-2px); }
 .dia span{ display:block; }
 .dia__semana{ font-family:var(--dado); font-size:10.5px; letter-spacing:.08em;
-              text-transform:uppercase; color:var(--cinza); }
+              text-transform:uppercase; color:var(--areia); }
 .dia__num{ font-family:var(--display); font-size:21px; line-height:1.15; margin-top:2px; }
 .dia__mes{ font-family:var(--dado); font-size:9.5px; letter-spacing:.08em;
            text-transform:uppercase; color:var(--latao); margin-top:2px; }
-.dia[aria-pressed="true"] .dia__mes{ color:rgba(255,255,255,.8); }
-.dia:disabled{ opacity:.36; cursor:not-allowed; }
-.dia[aria-pressed="true"]{ background:var(--couro); border-color:var(--couro); color:var(--porcelana); }
-.dia[aria-pressed="true"] .dia__semana{ color:rgba(255,255,255,.75); }
+.dia:disabled{ opacity:.3; cursor:not-allowed; }
+.dia[aria-pressed="true"]{ background:var(--ouro); border-color:transparent; color:#221803;
+  box-shadow:0 12px 26px -14px rgba(199,154,85,.9); }
+.dia[aria-pressed="true"] .dia__semana,
+.dia[aria-pressed="true"] .dia__mes{ color:#4A3610; }
 
 /* ---------------------------- horários ---------------------------- */
 
@@ -118,11 +212,12 @@ p{ margin:0; }
 .hora{
   padding:13px 4px; cursor:pointer; font-family:var(--dado); font-size:15px;
   border:1px solid var(--linha); border-radius:var(--raio);
-  background:var(--porcelana); color:inherit;
-  transition:border-color .15s, background .15s;
+  background:var(--vidro); color:inherit;
+  transition:border-color .18s, background .18s, transform .18s;
 }
-.hora:hover{ border-color:var(--carvao); }
-.hora[aria-pressed="true"]{ background:var(--couro); border-color:var(--couro); color:var(--porcelana); }
+.hora:hover{ border-color:var(--linha-forte); transform:translateY(-2px); }
+.hora[aria-pressed="true"]{ background:var(--ouro); border-color:transparent; color:#221803;
+  box-shadow:0 12px 26px -14px rgba(199,154,85,.9); }
 
 /* ----------------------------- campos ----------------------------- */
 
@@ -130,28 +225,31 @@ p{ margin:0; }
 .campo{ display:flex; flex-direction:column; gap:6px; }
 .campo--largo{ grid-column:1 / -1; }
 .campo label{ font-family:var(--dado); font-size:11px; letter-spacing:.1em;
-              text-transform:uppercase; color:var(--cinza); }
+              text-transform:uppercase; color:var(--areia); }
 .campo input{
   padding:14px 15px; border:1px solid var(--linha); border-radius:var(--raio);
-  background:var(--porcelana); color:inherit; font:inherit;
-  transition:border-color .15s;
+  background:rgba(255,255,255,.04); color:var(--cal); font:inherit;
+  transition:border-color .18s, background .18s;
 }
-.campo input:focus{ outline:none; border-color:var(--carvao); }
-.campo input::placeholder{ color:#A8A49C; }
+.campo input:focus{ outline:none; border-color:var(--latao); background:rgba(255,255,255,.07); }
+.campo input::placeholder{ color:#6E695F; }
 
 /* ----------------------------- botões ----------------------------- */
 
 .btn{
   display:inline-flex; align-items:center; justify-content:center;
   padding:15px 28px; border-radius:999px; cursor:pointer;
-  border:1.5px solid var(--carvao); background:transparent; color:var(--carvao);
+  border:1px solid var(--linha-forte); background:var(--vidro); color:var(--cal);
   font:inherit; font-size:16px; font-weight:600; text-decoration:none;
-  transition:background .16s, color .16s, border-color .16s;
+  transition:background .2s, border-color .2s, transform .2s, box-shadow .25s, filter .2s;
 }
-.btn:hover{ background:var(--carvao); color:var(--cal); }
-.btn--solido{ background:var(--couro); border-color:var(--couro); color:var(--porcelana); }
-.btn--solido:hover{ background:var(--couro-fundo); border-color:var(--couro-fundo); color:var(--porcelana); }
-.btn:disabled{ opacity:.4; cursor:not-allowed; }
+.btn:hover{ background:rgba(255,255,255,.1); border-color:var(--cal); transform:translateY(-2px); }
+.btn--solido{
+  background:var(--ouro); border-color:transparent; color:#221803;
+  box-shadow:0 14px 34px -16px rgba(199,154,85,.9), inset 0 1px 0 rgba(255,255,255,.6);
+}
+.btn--solido:hover{ background:var(--ouro); filter:brightness(1.07); border-color:transparent; }
+.btn:disabled{ opacity:.35; cursor:not-allowed; transform:none; box-shadow:none; }
 .btn--largo{ width:100%; margin-top:18px; }
 
 .acoes{ display:flex; flex-wrap:wrap; gap:10px; margin-top:26px; }
@@ -161,48 +259,66 @@ p{ margin:0; }
 
 .recado{
   padding:13px 16px; border-radius:var(--raio); font-size:15px;
-  border:1px solid var(--couro); color:var(--couro); background:var(--porcelana);
+  border:1px solid rgba(184,52,44,.55); color:#F0A9A2;
+  background:rgba(184,52,44,.12);
   margin-bottom:20px;
 }
 .recado[hidden]{ display:none; }
-.recado--bom{ border-color:var(--verde); color:var(--verde); }
-.vazio, .carregando{ font-size:15px; color:var(--cinza); }
+.recado--bom{ border-color:rgba(61,214,140,.5); color:#8CE9BC; background:rgba(61,214,140,.1); }
+.vazio, .carregando{ font-size:15px; color:var(--areia); }
 
 /* --------------------------- confirmação --------------------------- */
 
 .pronto{
-  border:1px solid var(--linha); border-radius:var(--raio);
-  background:var(--porcelana); padding:28px; margin-top:24px;
+  border:1px solid var(--linha); border-radius:20px;
+  background:linear-gradient(180deg,rgba(30,34,42,.9),rgba(12,14,18,.94));
+  box-shadow:0 40px 80px -50px #000, inset 0 1px 0 rgba(255,255,255,.07);
+  padding:30px; margin-top:24px;
 }
 .pronto__codigo{
   font-family:var(--display); font-size:clamp(38px,10vw,54px); letter-spacing:.06em;
-  color:var(--couro); line-height:1; margin:6px 0 0;
+  line-height:1; margin:8px 0 0;
+  background:var(--ouro); -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent; color:var(--latao);
 }
 .pronto__rotulo{ font-family:var(--dado); font-size:11px; letter-spacing:.16em;
-                 text-transform:uppercase; color:var(--cinza); }
-.pronto dl{ display:grid; gap:16px; margin:26px 0 0; }
+                 text-transform:uppercase; color:var(--areia); }
+.pronto dl{ display:grid; gap:16px; margin:28px 0 0; }
 .pronto dt{ font-family:var(--dado); font-size:11px; letter-spacing:.14em;
-            text-transform:uppercase; color:var(--cinza); }
+            text-transform:uppercase; color:var(--areia); }
 .pronto dd{ margin:5px 0 0; }
 
 /* ----------------------------- rodapé ----------------------------- */
 
 .rodape{
   margin-top:44px; padding-top:22px; border-top:1px solid var(--linha);
-  font-family:var(--dado); font-size:12px; letter-spacing:.05em; color:var(--cinza);
+  font-family:var(--dado); font-size:12px; letter-spacing:.05em; color:var(--areia);
   display:flex; flex-wrap:wrap; gap:8px 20px; justify-content:space-between;
 }
 .rodape button{
   border:0; background:none; padding:0; font:inherit; color:inherit;
   cursor:pointer; text-decoration:underline; text-underline-offset:3px;
 }
-.rodape button:hover{ color:var(--carvao); }
+.rodape button:hover{ color:var(--cal); }
+
+@media (max-width:680px){
+  .servicos{ grid-template-columns:1fr; }
+}
 
 @media (max-width:520px){
   .campos{ grid-template-columns:1fr; }
   .acoes .btn{ flex:1 1 100%; }
+  .servico{ padding:16px; }
+  .horas{ grid-template-columns:repeat(auto-fill,minmax(72px,1fr)); gap:7px; }
+  .hora{ padding:12px 2px; font-size:14.5px; }
+  .pronto{ padding:22px; }
 }
 
 @media (prefers-reduced-motion:reduce){
   *{ transition-duration:.001ms !important; animation-duration:.001ms !important; }
+}
+
+/* só na prévia do GitHub Pages: o aviso de que a reserva não sai daqui */
+.recado--aviso{
+  border-color:rgba(46,78,140,.6); color:#A8C2F0; background:rgba(46,78,140,.14);
 }

@@ -36,12 +36,12 @@
       "6": [["08:00", "18:00"]]
     },
     servicos: [
-      { id: "corte", nome: "Corte personalizado", minutos: 45, preco: 50 },
-      { id: "barba", nome: "Barba na navalha", minutos: 30, preco: 40 },
-      { id: "combo", nome: "Corte + barba", minutos: 75, preco: 85 },
-      { id: "infantil", nome: "Corte infantil", minutos: 40, preco: 45 },
-      { id: "pezinho", nome: "Pezinho", minutos: 15, preco: 25 },
-      { id: "sobrancelha", nome: "Sobrancelha", minutos: 15, preco: 20 }
+      { id: "corte", nome: "Corte personalizado", minutos: 45, preco: 50, descricao: "Conversa, lavagem, máquina e tesoura, acabamento na navalha." },
+      { id: "barba", nome: "Barba na navalha", minutos: 30, preco: 40, descricao: "Toalha quente, óleo, desenho no fio e bálsamo." },
+      { id: "combo", nome: "Corte + barba", minutos: 75, preco: 85, descricao: "Os dois na mesma cadeira, na ordem certa." },
+      { id: "infantil", nome: "Corte infantil", minutos: 40, preco: 45, descricao: "Até 10 anos, sem pressa." },
+      { id: "pezinho", nome: "Pezinho", minutos: 15, preco: 25, descricao: "Acabamento da nuca, costeleta e testa." },
+      { id: "sobrancelha", nome: "Sobrancelha", minutos: 15, preco: 20, descricao: "Limpeza na navalha, respeitando o desenho." }
     ]
   };
 

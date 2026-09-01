@@ -48,7 +48,22 @@
     caixa.hidden = !texto;
   }
 
+  var semMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   function mostra(nome) { document.querySelector('[data-passo="' + nome + '"]').hidden = false; }
+
+  /* Arrasta a página até o passo que acabou de abrir. Sem isto o passo
+     seguinte aparecia embaixo, fora da tela, e a pessoa ficava olhando
+     para a escolha que já tinha feito sem saber que algo tinha
+     acontecido. O quadro de espera é para medir a posição depois de o
+     passo deixar de estar escondido. */
+  function arrasta(nome) {
+    var alvo = document.querySelector('[data-passo="' + nome + '"]');
+    if (!alvo) return;
+    requestAnimationFrame(function () {
+      alvo.scrollIntoView({ behavior: semMovimento ? "auto" : "smooth", block: "start" });
+    });
+  }
   function esconde(nomes) {
     nomes.forEach(function (n) { document.querySelector('[data-passo="' + n + '"]').hidden = true; });
   }
@@ -61,6 +76,14 @@
 
   /* ------------------------------ serviços ------------------------------ */
 
+  /* Recolher a lista é o que dá espaço para a página se arrastar até o
+     passo seguinte: sobra só o cartão escolhido, e o "trocar" ao lado do
+     rótulo devolve os outros. */
+  function recolheServicos(sim) {
+    pega("lista-servicos").classList.toggle("servicos--escolhido", sim);
+    pega("trocar").hidden = !sim;
+  }
+
   function desenhaServicos() {
     var caixa = pega("lista-servicos");
     caixa.innerHTML = "";
@@ -72,19 +95,34 @@
       b.className = "servico";
       b.setAttribute("aria-pressed", "false");
       b.innerHTML =
-        '<span class="servico__nome"></span>' +
-        '<span class="servico__min"></span>' +
-        '<span class="servico__preco"></span>';
+        '<span class="servico__marca" aria-hidden="true"></span>' +
+        '<span class="servico__corpo">' +
+          '<span class="servico__topo">' +
+            '<span class="servico__nome"></span>' +
+            '<span class="servico__preco"></span>' +
+          '</span>' +
+          '<span class="servico__min"></span>' +
+          '<span class="servico__desc"></span>' +
+        '</span>';
       b.querySelector(".servico__nome").textContent = s.nome;
       b.querySelector(".servico__min").textContent = duracao(s.minutos);
       b.querySelector(".servico__preco").textContent = dinheiro(s.preco);
+      // a descrição é opcional no JSON da barbearia: sem ela o cartão
+      // continua inteiro, só mais curto
+      var desc = b.querySelector(".servico__desc");
+      if (s.descricao) desc.textContent = s.descricao; else desc.remove();
 
       b.addEventListener("click", function () {
         estado.servico = s; estado.data = null; estado.hora = null;
         marca(b); avisa("");
+        recolheServicos(true);
         esconde(["hora", "dados"]);
         mostra("dia");
-        carregaDias();
+        arrasta("dia");
+        // de novo quando os dias chegam: no primeiro arrasto a lista
+        // ainda era um "vendo a agenda" de uma linha, e a página não
+        // tinha altura para chegar até o passo
+        carregaDias().then(function () { arrasta("dia"); });
       });
 
       item.appendChild(b);
@@ -133,7 +171,8 @@
         marca(b); avisa("");
         document.querySelector('[data-passo="dados"]').hidden = true;
         mostra("hora");
-        carregaHorarios();
+        arrasta("hora");
+        carregaHorarios().then(function () { arrasta("hora"); });
       });
       caixa.appendChild(b);
     });
@@ -169,6 +208,7 @@
         estado.hora = hora;
         marca(b);
         mostra("dados");
+        arrasta("dados");
         document.querySelector("#nome").focus({ preventScroll: true });
       });
       caixa.appendChild(b);
@@ -305,8 +345,7 @@
     }
 
     document.title = "Agendar, " + estado.cfg.nome;
-    pega("nome").firstChild.textContent = estado.cfg.nome;
-    pega("cidade").textContent = estado.cfg.cidade || "";
+    pega("nome").textContent = estado.cfg.nome;
 
     if (estado.cfg.site) {
       var voltar = pega("site");
@@ -319,6 +358,13 @@
     desenhaServicos();
     mascara(document.querySelector("#telefone"));
     mascara(document.querySelector("#fone-cancelar"));
+
+    pega("trocar").addEventListener("click", function () {
+      recolheServicos(false);
+      pega("lista-servicos").scrollIntoView({
+        behavior: semMovimento ? "auto" : "smooth", block: "start"
+      });
+    });
 
     pega("formulario").addEventListener("submit", confirma);
     pega("form-cancelar").addEventListener("submit", cancela);
