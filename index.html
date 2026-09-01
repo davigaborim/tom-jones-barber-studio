@@ -4,662 +4,327 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Tom Jones Barber Studio — Barbearia na Vila Bandeirante, Campo Grande/MS</title>
-<meta name="description" content="Barbearia com horário marcado na Vila Bandeirante, Campo Grande/MS. Corte personalizado, barba na navalha e toalha quente. Um cliente por vez, sem fila. R. Dr. Mario Quintanilha, 57B.">
+<title>Tom Jones Barber Studio | Barbearia em Campo Grande</title>
+<meta name="description" content="Barbearia com hora marcada na Vila Bandeirante, Campo Grande. Corte personalizado, barba na navalha e atendimento individual. R. Dr. Mario Quintanilha, 57B.">
 <link rel="canonical" href="https://tomjones.com.br/">
 
-<meta name="theme-color" content="#0B0E15">
+<meta name="theme-color" content="#F4F2ED">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Tom Jones Barber Studio — Campo Grande/MS">
-<meta property="og:description" content="Uma cadeira, um barbeiro, horário marcado. Corte personalizado e barba na navalha na Vila Bandeirante.">
+<meta property="og:title" content="Tom Jones Barber Studio">
+<meta property="og:description" content="Barbearia com hora marcada na Vila Bandeirante, Campo Grande.">
 <meta property="og:url" content="https://tomjones.com.br/">
 <meta property="og:image" content="https://tomjones.com.br/images/og.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
 <meta property="og:locale" content="pt_BR">
 <meta name="twitter:card" content="summary_large_image">
 
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Archivo+Black&family=DM+Mono:wght@400&display=swap">
 <link rel="stylesheet" href="css/style.css">
-
-<script>
-  /* Marca o <html> antes da primeira pintura para os blocos já nascerem
-     invisíveis, sem piscar. Se o main.js não chegar em 2,5 s a marca sai
-     sozinha — senão uma falha de rede deixaria a página em branco. */
-  document.documentElement.classList.add("js-movimento");
-  window.__seguranca = setTimeout(function () {
-    document.documentElement.classList.remove("js-movimento");
-  }, 2500);
-</script>
 </head>
 
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
-<!-- ===================================================================
-     O desenho do perfil fica aqui uma vez só e é reusado por <use> em
-     cada corte da vitrine. O que muda de um corte para o outro é só a
-     forma do cabelo e onde o degradê da máquina apaga.
-     =================================================================== -->
-<svg class="fora-de-tela" aria-hidden="true" focusable="false">
+<!-- Os desenhos ficam aqui uma vez e são reusados por <use>. O rosto é o
+     mesmo em todos os cortes; o que muda é a forma do cabelo e a altura em
+     que a máquina troca de faixa. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
-    <linearGradient id="pele" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#3A3F4C"/>
-      <stop offset="100%" stop-color="#1B1F29"/>
-    </linearGradient>
+    <path id="silhueta" d="M110 34C84 35 63 53 58 80c-2 10-3 15-6 21c-3 6-10 13-12 18c-2 4 2 6 7 7c4 1 7 2 8 6c1 4-4 5-4 9c0 4 5 5 6 10c1 5-1 9 3 15c6 8 18 14 30 16c6 1 10 4 10 10v14c0 8-12 12-26 16l-14 28h110l-13-26c-14-5-23-10-23-20v-26c4-10 12-20 18-30c10-16 16-36 14-58C163 56 138 34 110 34Z"/>
 
-    <!-- Cada degradê é um comprimento de máquina: onde o preto vira
-         transparente é onde o cabelo "some" na pele. Fade alto apaga cedo. -->
-    <linearGradient id="fadeBaixo" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%"  stop-color="#DDAA5E"/>
-      <stop offset="30%" stop-color="#C4863B"/>
-      <stop offset="60%" stop-color="#945923"/>
-      <stop offset="84%" stop-color="#683D1A" stop-opacity=".82"/>
-      <stop offset="100%" stop-color="#683D1A" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="fadeAlto" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%"  stop-color="#E4B76D"/>
-      <stop offset="24%" stop-color="#C98B3E"/>
-      <stop offset="44%" stop-color="#945923"/>
-      <stop offset="64%" stop-color="#683D1A" stop-opacity=".7"/>
-      <stop offset="80%" stop-color="#683D1A" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="cheio" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%"  stop-color="#E4B76D"/>
-      <stop offset="46%" stop-color="#BC7C36"/>
-      <stop offset="100%" stop-color="#7B471E"/>
-    </linearGradient>
-    <linearGradient id="maquina" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%"  stop-color="#A97636"/>
-      <stop offset="70%" stop-color="#7A4E22"/>
-      <stop offset="100%" stop-color="#5A3517" stop-opacity=".6"/>
-    </linearGradient>
-    <linearGradient id="barba" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%"  stop-color="#7A5028"/>
-      <stop offset="100%" stop-color="#452A14"/>
-    </linearGradient>
-
-    <g id="perfil-base">
-      <!-- cabeça de perfil, virada para a esquerda: testa, nariz, boca,
-           queixo, mandíbula, pescoço e ombro -->
-      <path fill="url(#pele)" d="M110 34
-        C84 35 63 53 58 80 C56 90 55 95 52 101
-        C49 107 42 114 40 119 C38 123 42 125 47 126
-        C51 127 54 128 55 132 C56 136 51 137 51 141
-        C51 145 56 146 57 151 C58 156 56 160 60 166
-        C66 174 78 180 90 182 C96 183 100 186 100 192
-        L100 206 C100 214 88 218 74 222 L60 250 L170 250 L157 224
-        C143 219 134 214 134 204 L134 178 C138 168 146 158 152 148
-        C162 132 168 112 166 90 C163 56 138 34 110 34 Z"/>
-      <!-- orelha -->
-      <path fill="none" stroke="#0B0E15" stroke-opacity=".55" stroke-width="2.4"
-            d="M100 124 C93 124 90 131 92 138 C94 145 100 148 104 146"/>
+    <g id="rosto">
+      <use href="#silhueta" fill="#3A3E45"/>
+      <path fill="none" stroke="#26282D" stroke-width="2.4" d="M100 124c-7 0-10 7-8 14c2 7 8 10 12 8"/>
     </g>
+
+    <!-- Cada cabelo passa por dois recortes. O primeiro é a linha do
+         cabelo, que é a única coisa que muda de um corte para o outro. O
+         segundo é a silhueta da cabeça, e é ele que garante que nenhum
+         cabelo vaze do crânio: sem isso eu teria que acertar o contorno
+         de trás seis vezes no olho, e foi o que deu errado antes. -->
+    <clipPath id="k-cabeca"><use href="#silhueta"/></clipPath>
+    <clipPath id="k-cabeca-topete">
+      <use href="#silhueta"/>
+      <path d="M56 92C50 46 74 6 106 6c30 0 48 24 56 52 4 14 6 24 6 34Z"/>
+    </clipPath>
+
+    <clipPath id="k-fade-baixo"><path d="M200 0 200 178 120 178C104 174 97 168 94 150 88 116 76 94 62 78 56 71 52 66 51 60L51 0Z"/></clipPath>
+    <clipPath id="k-fade-alto"><path d="M200 0 200 160 124 162C110 156 102 146 99 128 93 100 80 84 66 72 60 66 56 62 55 56L55 0Z"/></clipPath>
+    <clipPath id="k-undercut"><path d="M200 0 200 90 64 78C58 72 54 66 53 60L53 0Z"/></clipPath>
+    <clipPath id="k-rapado"><path d="M200 90 200 176 120 176C106 170 99 164 96 146 92 118 80 96 64 78Z"/></clipPath>
+    <clipPath id="k-social"><path d="M200 0 200 180 120 180C104 176 97 170 94 152 88 118 76 96 62 80 56 73 52 68 51 62L51 0Z"/></clipPath>
+    <clipPath id="k-pompadour"><path d="M200 0 200 172 118 172C104 166 97 160 94 142 88 108 76 88 62 74 56 67 52 62 51 56L51 0Z"/></clipPath>
+    <clipPath id="k-maquina"><path d="M200 0 200 176 120 176C106 170 99 164 96 146 90 114 78 92 64 76 58 69 54 64 53 58L53 0Z"/></clipPath>
   </defs>
 </svg>
 
 <header class="topo">
-  <a class="topo__marca" href="#" aria-label="Tom Jones Barber Studio, início">
-    <span class="topo__poste" aria-hidden="true"><i></i></span>
-    <span>Tom Jones<em>Barber Studio</em></span>
-  </a>
-  <nav class="topo__nav" aria-label="Seções">
-    <a href="#cortes">Cortes</a>
-    <a href="#servicos">Serviços</a>
-    <a href="#cadeira">Na cadeira</a>
-    <a href="#estudio">O estúdio</a>
-  </nav>
-  <a class="pilula pilula--cheia pilula--fina" href="#agendar">Agendar</a>
+  <div class="wrap topo__linha">
+    <a class="marca" href="#">Tom Jones <span>barbearia</span></a>
+    <a class="btn btn--solido btn--pq" href="#" data-reservas>Agendar</a>
+  </div>
 </header>
 
 <main id="conteudo">
 
-  <!-- ========================= ABERTURA ========================= -->
-  <section class="heroi">
-    <div class="heroi__texto">
-      <h1 class="heroi__titulo reveal">
-        Uma cadeira.<br>
-        Um barbeiro.<br>
-        <span class="brilha">O seu corte.</span>
-      </h1>
-
-      <p class="heroi__linha reveal">
-        Horário marcado, um cliente por vez. Você chega, senta e o estúdio é
-        seu até acabar — sem senha, sem fila de plástico, sem “chega aí que a
-        gente dá um jeito”.
-      </p>
-
-      <div class="heroi__acoes reveal">
-        <a class="pilula pilula--cheia" href="#agendar">Agendar horário</a>
-        <a class="pilula" href="#" data-zap>Chamar no WhatsApp</a>
+  <section class="hero">
+    <div class="wrap hero__grade">
+      <div>
+        <h1>Corte com<br>hora marcada.</h1>
+        <p class="hero__linha">Um barbeiro, uma cadeira. Você escolhe o horário e ele é seu.</p>
+        <div class="botoes">
+          <a class="btn btn--solido" href="#" data-reservas>Agendar horário</a>
+          <a class="btn" href="#" data-zap>WhatsApp</a>
+        </div>
+        <ul class="fatos">
+          <li>Terça a sábado</li>
+          <li>9h às 19h</li>
+          <li>5,0 no Google</li>
+        </ul>
       </div>
 
-      <dl class="marcas reveal">
-        <div>
-          <dt><span class="estrelas" aria-hidden="true">★★★★★</span> 5,0 no Google</dt>
-          <dd>4 avaliações</dd>
-        </div>
-        <div><dt>Vila Bandeirante</dt><dd>R. Dr. Mario Quintanilha, 57B</dd></div>
-        <div><dt>Terça a sábado</dt><dd>fecha às 19h</dd></div>
-      </dl>
+      <figure class="foto">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6"
+             stroke-linecap="round" stroke-linejoin="round" style="color:#F4F2ED">
+          <path d="M13 20v-5a5 5 0 0 1 5-5h12a5 5 0 0 1 5 5v5"/>
+          <rect x="10" y="20" width="28" height="11" rx="3"/>
+          <path d="M17 31v8M31 31v8M13 39h22M24 10V6"/>
+          <path d="M8 24H5m38 0h-3"/>
+        </svg>
+      </figure>
     </div>
+  </section>
 
-    <!-- O poste. Não é imagem: é uma faixa inclinada que corre dentro de um
-         cilindro de vidro. Por isso gira liso em qualquer tela e pesa zero. -->
-    <div class="poste" aria-hidden="true">
-      <div class="poste__halo"></div>
-      <div class="poste__tampa poste__tampa--cima"></div>
-      <div class="poste__vidro">
-        <div class="poste__fita"></div>
-        <div class="poste__volume"></div>
-        <div class="poste__brilho"></div>
+  <div class="emenda" aria-hidden="true">
+    <svg class="tesoura" viewBox="0 0 52 48" fill="none" stroke="currentColor"
+         stroke-width="3.2" stroke-linecap="round">
+      <g class="tesoura__lamina tesoura__lamina--a">
+        <path d="M26 24 48 14"/><path d="M26 24 15 18"/><circle cx="9" cy="14" r="5.4"/>
+      </g>
+      <g class="tesoura__lamina tesoura__lamina--b">
+        <path d="M26 24 48 34"/><path d="M26 24 15 30"/><circle cx="9" cy="34" r="5.4"/>
+      </g>
+      <circle cx="26" cy="24" r="2.4" fill="currentColor" stroke="none"/>
+    </svg>
+  </div>
+
+  <section class="secao secao--branca profissional" id="profissional">
+    <div class="wrap duas">
+      <figure class="foto foto--couro aparece">
+        <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6"
+             stroke-linecap="round" stroke-linejoin="round" style="color:#F4F2ED">
+          <circle cx="24" cy="15" r="7"/>
+          <path d="M10 41v-3a10 10 0 0 1 10-10h8a10 10 0 0 1 10 10v3"/>
+        </svg>
+      </figure>
+
+      <div class="aparece">
+        <h2>Tom</h2>
+        <p>Atende sozinho, um cliente por vez. Corte na tesoura e na máquina, barba na navalha com toalha quente e acabamento no fio.</p>
+        <p>Cinco estrelas no Google, sem nenhuma nota abaixo disso.</p>
+        <ul class="marcas">
+          <li>Corte personalizado</li>
+          <li>Barba na navalha</li>
+          <li>Atendimento individual</li>
+        </ul>
       </div>
-      <div class="poste__tampa poste__tampa--baixo"></div>
-      <div class="poste__pe"></div>
     </div>
   </section>
 
-  <!-- faixa do poste correndo entre as seções -->
-  <div class="listra" aria-hidden="true"></div>
-
-  <!-- ========================= OS CORTES ========================= -->
-  <section class="bloco" id="cortes" aria-labelledby="t-cortes">
-    <div class="bloco__cabeca">
-      <h2 class="titulo reveal" id="t-cortes">
-        Chega com a foto no celular.<br><span class="brilha">Sai com o corte.</span>
-      </h2>
-      <p class="linha reveal">
-        Não existe “o de sempre” no cardápio. O que existe é a sua cabeça: o
-        formato do rosto, a entrada, a espessura do fio e o tempo que você tem
-        para manter. Estes são os pedidos que mais entram na cadeira.
-      </p>
-    </div>
-
-    <ul class="cortes">
-
-      <li class="corte reveal">
-        <svg class="corte__arte" viewBox="0 0 200 250" role="img" aria-label="Perfil masculino com fade baixo">
-          <use href="#perfil-base"/>
-          <path class="cabelo" fill="url(#fadeBaixo)" d="M64 66 C62 44 86 24 113 25
-            C150 26 176 56 176 96 C177 126 168 150 154 166 L142 178 L112 182
-            C104 178 98 168 96 152 C92 124 84 100 76 86 C72 78 66 72 64 66 Z"/>
-          <g class="fios" stroke="#5E3617" fill="none" stroke-width="2.4" stroke-linecap="round" opacity=".38">
-            <path d="M78 46 C98 32 126 30 148 42"/>
-            <path d="M74 64 C98 46 132 44 158 60"/>
-            <path d="M84 98 C112 80 144 78 168 92"/>
-          </g>
-          <path fill="#F7DFA8" opacity=".26" d="M80 36 C98 24 120 22 140 29 C118 28 96 35 82 47 Z"/>
-        </svg>
-        <div class="corte__texto">
-          <h3>Fade baixo</h3>
-          <p>A máquina começa perto da orelha e sobe suave. Discreto o bastante
-             para trabalho de escritório, e ainda dá para pentear para o lado.</p>
-          <span class="corte__tempo">45 min · dura 3 semanas bonito</span>
-        </div>
-      </li>
-
-      <li class="corte reveal">
-        <svg class="corte__arte" viewBox="0 0 200 250" role="img" aria-label="Perfil masculino com fade alto e topo texturizado">
-          <use href="#perfil-base"/>
-          <path class="cabelo" fill="url(#fadeAlto)" d="M62 60 C57 34 84 16 114 17
-            C152 18 178 48 178 90 C179 112 172 130 161 143 L152 152 L118 156
-            C108 150 102 136 100 118 C95 100 82 88 73 79 C68 72 63 66 62 60 Z"/>
-          <!-- o topo texturizado: as pontas puxadas para a frente são o que
-               diferencia este corte do fade baixo, e sem elas os dois desenhos
-               ficariam iguais -->
-          <g class="fios" stroke="#5E3617" fill="none" stroke-width="2.6" stroke-linecap="round" opacity=".42">
-            <path d="M70 44 C88 26 116 20 140 30"/>
-            <path d="M76 62 C100 40 134 38 160 54"/>
-          </g>
-          <g fill="url(#cheio)">
-            <path d="M64 46 C70 30 82 20 96 16 C86 26 78 36 74 50 Z"/>
-            <path d="M84 28 C94 18 108 14 122 16 C108 20 96 26 90 34 Z"/>
-          </g>
-        </svg>
-        <div class="corte__texto">
-          <h3>Fade alto</h3>
-          <p>A parede sobe até a linha do osso e o topo fica com textura, puxado
-             para a frente. É o corte que mais muda a cara de quem senta.</p>
-          <span class="corte__tempo">50 min · pede retoque a cada 15 dias</span>
-        </div>
-      </li>
-
-      <li class="corte reveal">
-        <svg class="corte__arte" viewBox="0 0 200 250" role="img" aria-label="Perfil masculino com undercut, topo longo penteado para trás">
-          <use href="#perfil-base"/>
-          <!-- o undercut não tem transição, tem uma quebra seca: por isso a
-               lateral rapada é uma peça separada, com a borda de cima reta -->
-          <path fill="#6E4A28" opacity=".75" d="M72 86 C84 90 93 102 97 122
-            C100 140 103 154 111 164 L148 157 C162 139 170 118 170 94 Z"/>
-          <path class="cabelo" fill="url(#cheio)" d="M63 66 C58 38 86 20 116 21
-            C154 22 182 48 180 86 C179 96 174 101 168 96 L72 86 C67 82 63 72 63 66 Z"/>
-          <g class="fios" stroke="#5E3617" fill="none" stroke-width="2.4" stroke-linecap="round" opacity=".4">
-            <path d="M70 60 C96 38 138 36 166 58"/>
-            <path d="M68 74 C96 54 142 54 172 76"/>
-          </g>
-          <path fill="#F7DFA8" opacity=".24" d="M78 34 C100 22 128 22 150 34 C126 30 100 32 80 44 Z"/>
-        </svg>
-        <div class="corte__texto">
-          <h3>Undercut</h3>
-          <p>Sem transição: a lateral vai na máquina e o topo continua comprido,
-             penteado para trás. Quebra seca, feita na régua.</p>
-          <span class="corte__tempo">50 min · precisa de pomada em casa</span>
-        </div>
-      </li>
-
-      <li class="corte reveal">
-        <svg class="corte__arte" viewBox="0 0 200 250" role="img" aria-label="Perfil masculino com corte social clássico, risco e barba aparada">
-          <use href="#perfil-base"/>
-          <!-- A barba segue a linha real da mandíbula do desenho base: sai da
-               frente da orelha, passa por baixo do queixo e sobe até o bigode.
-               Medida em cima do contorno, senão ela flutua na frente do rosto. -->
-          <path fill="url(#barba)" d="M96 138 C87 145 73 146 59 140
-            C52 141 49 148 49 157 C49 169 54 179 63 185
-            C74 191 87 191 95 185 C100 180 100 165 99 152 C98 145 97 141 96 138 Z"/>
-          <path fill="url(#barba)" d="M45 130 C50 126 58 127 62 132 C56 135 50 137 45 137 Z"/>
-          <path class="cabelo" fill="url(#fadeBaixo)" d="M64 68 C62 46 86 26 113 27
-            C149 28 175 58 175 98 C176 128 167 152 153 168 L140 180 L110 184
-            C102 180 97 170 95 154 C91 126 83 102 76 88 C72 80 66 74 64 68 Z"/>
-          <!-- o risco: é ele que faz o corte parecer social e não só curto -->
-          <path stroke="#141821" stroke-width="3.4" stroke-linecap="round" fill="none"
-                opacity=".85" d="M80 64 C102 57 128 59 150 72"/>
-          <g class="fios" stroke="#5E3617" fill="none" stroke-width="2.2" stroke-linecap="round" opacity=".34">
-            <path d="M76 84 C102 66 138 66 164 82"/>
-            <path d="M84 106 C110 90 142 90 168 102"/>
-          </g>
-        </svg>
-        <div class="corte__texto">
-          <h3>Social com risco</h3>
-          <p>Tesoura em cima, máquina curta embaixo e o risco aberto na navalha.
-             O corte que aguenta reunião de manhã e churrasco de tarde.</p>
-          <span class="corte__tempo">45 min · o mais pedido do estúdio</span>
-        </div>
-      </li>
-
-      <li class="corte reveal">
-        <svg class="corte__arte" viewBox="0 0 200 250" role="img" aria-label="Perfil masculino com pompadour e bigode">
-          <use href="#perfil-base"/>
-          <path fill="url(#barba)" d="M45 130 C50 126 58 127 62 132
-            C56 135 50 137 45 137 Z"/>
-          <path class="cabelo" fill="url(#cheio)" d="M63 68 C50 40 62 12 92 8
-            C126 3 152 18 166 42 C177 61 179 78 175 98
-            C172 122 164 143 152 158 L141 170 L113 174
-            C103 168 98 154 96 134 C92 108 81 90 72 81 C67 75 64 72 63 68 Z"/>
-          <!-- a onda do topo: o pompadour é feito de volume levantado, então
-               os fios acompanham a curva para cima e para trás -->
-          <g class="fios" stroke="#5E3617" fill="none" stroke-width="2.6" stroke-linecap="round" opacity=".4">
-            <path d="M68 56 C74 26 106 12 136 26"/>
-            <path d="M74 76 C86 40 120 28 152 46"/>
-            <path d="M84 100 C102 66 138 58 168 78"/>
-          </g>
-          <path fill="#F7DFA8" opacity=".28" d="M66 46 C72 22 92 10 112 12
-            C90 18 76 30 70 52 Z"/>
-        </svg>
-        <div class="corte__texto">
-          <h3>Pompadour</h3>
-          <p>Volume levantado na frente, lateral curta e brilho. Vintage de
-             verdade — o corte que o poste da porta está anunciando.</p>
-          <span class="corte__tempo">55 min · secador e pomada obrigatórios</span>
-        </div>
-      </li>
-
-      <li class="corte reveal">
-        <svg class="corte__arte" viewBox="0 0 200 250" role="img" aria-label="Perfil masculino com máquina baixa uniforme e barba cheia">
-          <use href="#perfil-base"/>
-          <path fill="url(#barba)" d="M97 133 C87 142 71 143 56 136
-            C46 137 41 147 41 159 C41 175 48 189 60 196
-            C75 204 92 203 100 194 C106 186 105 166 103 149 C101 140 99 136 97 133 Z"/>
-          <path fill="url(#barba)" d="M45 129 C50 125 58 126 62 131 C56 134 50 136 45 136 Z"/>
-          <path class="cabelo" fill="url(#maquina)" d="M60 78 C62 50 84 30 112 30
-            C146 30 170 56 170 92 C171 116 164 138 152 154 L143 166 L113 170
-            C105 164 100 152 98 134 C94 110 80 90 70 82 C65 79 61 79 60 78 Z"/>
-          <g class="fios" stroke="#3A2411" fill="none" stroke-width="2" stroke-linecap="round" opacity=".3">
-            <path d="M70 62 C96 42 134 42 160 62"/>
-            <path d="M76 92 C104 74 138 74 166 90"/>
-          </g>
-        </svg>
-        <div class="corte__texto">
-          <h3>Máquina baixa</h3>
-          <p>Um número só, da nuca ao topo, acabamento na navalha no pezinho e
-             na testa. Rápido, honesto e nunca fica errado.</p>
-          <span class="corte__tempo">30 min · combina com barba cheia</span>
-        </div>
-      </li>
-
-    </ul>
-
-    <p class="cortes__rodape reveal">
-      Não achou o seu aqui? Traz a referência mesmo assim. A conversa antes da
-      capa existe justamente para isso.
-    </p>
-  </section>
-
-  <div class="listra listra--invertida" aria-hidden="true"></div>
-
-  <!-- ========================= SERVIÇOS ========================= -->
-  <section class="bloco" id="servicos" aria-labelledby="t-serv">
-    <div class="bloco__cabeca">
-      <h2 class="titulo reveal" id="t-serv">
-        Preço na parede,<br><span class="brilha">não no “depende”.</span>
-      </h2>
-      <p class="linha reveal">
-        O valor está escrito antes de você sentar, e o tempo reservado é seu.
-        Se o serviço mudar no meio, a gente combina antes — nunca na hora de pagar.
-      </p>
-    </div>
-
-    <!-- Os preços aqui são a cópia de segurança. Quando o sistema de reservas
-         responde, o main.js reescreve valor e duração a partir dele, para os
-         dois nunca discordarem. -->
-    <ul class="tabela" data-servicos>
-      <li class="servico reveal" data-servico="corte">
-        <div class="servico__topo">
-          <h3>Corte personalizado</h3>
-          <span class="servico__preco" data-preco>R$ 50</span>
-        </div>
-        <p>Conversa, lavagem, máquina e tesoura, acabamento na navalha e
-           finalização. É o corte inteiro, não a “aparadinha”.</p>
-        <span class="servico__tempo" data-duracao>45 min</span>
-      </li>
-
-      <li class="servico reveal" data-servico="barba">
-        <div class="servico__topo">
-          <h3>Barba na navalha</h3>
-          <span class="servico__preco" data-preco>R$ 40</span>
-        </div>
-        <p>Toalha quente, óleo, desenho no fio da navalha e bálsamo gelado no
-           fim. O serviço que ninguém consegue fazer sozinho em casa.</p>
-        <span class="servico__tempo" data-duracao>30 min</span>
-      </li>
-
-      <li class="servico reveal servico--destaque" data-servico="combo">
-        <div class="servico__topo">
-          <h3>Corte + barba</h3>
-          <span class="servico__preco" data-preco>R$ 85</span>
-        </div>
-        <p>Os dois na mesma cadeira, na ordem certa: primeiro o corte, depois a
-           barba desenhada já enxergando o corte pronto.</p>
-        <span class="servico__tempo" data-duracao>1h15</span>
-        <span class="servico__selo">mais pedido</span>
-      </li>
-
-      <li class="servico reveal" data-servico="infantil">
-        <div class="servico__topo">
-          <h3>Corte infantil</h3>
-          <span class="servico__preco" data-preco>R$ 45</span>
-        </div>
-        <p>Até 10 anos, com paciência de sobra e sem pressa. Pai e mãe podem
-           ficar junto — tem lugar sentado dentro do estúdio.</p>
-        <span class="servico__tempo" data-duracao>40 min</span>
-      </li>
-
-      <li class="servico reveal" data-servico="pezinho">
-        <div class="servico__topo">
-          <h3>Pezinho</h3>
-          <span class="servico__preco" data-preco>R$ 25</span>
-        </div>
-        <p>Só o acabamento da nuca, da costeleta e da testa, para segurar o
-           corte mais uma semana antes do próximo.</p>
-        <span class="servico__tempo" data-duracao>15 min</span>
-      </li>
-
-      <li class="servico reveal" data-servico="sobrancelha">
-        <div class="servico__topo">
-          <h3>Sobrancelha</h3>
-          <span class="servico__preco" data-preco>R$ 20</span>
-        </div>
-        <p>Limpeza na navalha respeitando o desenho que já existe. Sem afinar,
-           sem tirar o que faz o rosto ser o seu.</p>
-        <span class="servico__tempo" data-duracao>10 min</span>
-      </li>
-    </ul>
-
-    <p class="tabela__nota reveal">
-      Pagamento em dinheiro, Pix e cartão. Quem marca pelo site recebe o
-      lembrete do horário no dia anterior.
-    </p>
-  </section>
-
-  <div class="listra" aria-hidden="true"></div>
-
-  <!-- ========================= NA CADEIRA ========================= -->
-  <section class="bloco bloco--cadeira" id="cadeira" aria-labelledby="t-cad">
-    <div class="bloco__cabeca">
-      <h2 class="titulo reveal" id="t-cad">
-        Quarenta e cinco minutos,<br><span class="brilha">quatro ferramentas.</span>
-      </h2>
-      <p class="linha reveal">
-        Nada aqui é improviso. Cada etapa tem uma ferramenta, uma ordem e um
-        motivo — e você fica sabendo o que está acontecendo na sua cabeça.
-      </p>
-    </div>
-
-    <ol class="etapas">
-
-      <li class="etapa reveal">
-        <span class="etapa__num" aria-hidden="true">01</span>
-        <div class="etapa__arte" aria-hidden="true">
-          <svg viewBox="0 0 120 120" class="fer fer--tesoura">
-            <g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">
-              <g class="fer__lamina fer__lamina--a">
-                <path d="M34 96 L86 30"/><circle cx="30" cy="102" r="11"/>
-              </g>
-              <g class="fer__lamina fer__lamina--b">
-                <path d="M86 96 L34 30"/><circle cx="90" cy="102" r="11"/>
-              </g>
-            </g>
-            <circle cx="60" cy="63" r="4.5" fill="currentColor"/>
-          </svg>
-        </div>
-        <h3>A conversa e a tesoura</h3>
-        <p>Antes da capa, dois minutos olhando o cabelo molhado e a referência
-           que você trouxe. A tesoura entra primeiro, onde a máquina não
-           resolve: o comprimento do topo.</p>
-      </li>
-
-      <li class="etapa reveal">
-        <span class="etapa__num" aria-hidden="true">02</span>
-        <div class="etapa__arte" aria-hidden="true">
-          <svg viewBox="0 0 120 120" class="fer fer--maquina">
-            <rect x="34" y="26" width="52" height="58" rx="12" fill="none" stroke="currentColor" stroke-width="5"/>
-            <path d="M44 42 H76" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".55"/>
-            <path d="M44 54 H66" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".35"/>
-            <g class="fer__dentes" fill="currentColor">
-              <rect x="28" y="84" width="64" height="9" rx="3"/>
-              <g class="fer__pente">
-                <rect x="31" y="93" width="6" height="10" rx="2"/><rect x="43" y="93" width="6" height="10" rx="2"/>
-                <rect x="55" y="93" width="6" height="10" rx="2"/><rect x="67" y="93" width="6" height="10" rx="2"/>
-                <rect x="79" y="93" width="6" height="10" rx="2"/>
-              </g>
-            </g>
-          </svg>
-        </div>
-        <h3>A máquina e o degradê</h3>
-        <p>Da nuca para cima, trocando o pente a cada faixa. O degradê não é um
-           número: é a distância entre os números, feita passando a máquina
-           dezenas de vezes no mesmo lugar.</p>
-      </li>
-
-      <li class="etapa reveal">
-        <span class="etapa__num" aria-hidden="true">03</span>
-        <div class="etapa__arte" aria-hidden="true">
-          <svg viewBox="0 0 120 120" class="fer fer--navalha">
-            <g class="fer__abre">
-              <path d="M26 70 L92 26 L98 36 L34 80 Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
-              <path d="M32 74 L94 33" stroke="currentColor" stroke-width="2.5" opacity=".5" fill="none"/>
-            </g>
-            <path d="M22 74 L46 92 L39 101 L15 83 Z" fill="currentColor" opacity=".85"/>
-            <g class="fer__vapor" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none" opacity=".45">
-              <path d="M68 98 C74 92 62 88 68 82"/>
-              <path d="M88 102 C94 96 82 92 88 86"/>
-            </g>
-          </svg>
-        </div>
-        <h3>A toalha quente e a navalha</h3>
-        <p>A toalha abre o poro e amolece o fio; sem ela a navalha arranha. Só
-           depois vem o desenho do contorno — testa, orelha e nuca — no fio,
-           que é o que faz o corte parecer novo de longe.</p>
-      </li>
-
-      <li class="etapa reveal">
-        <span class="etapa__num" aria-hidden="true">04</span>
-        <div class="etapa__arte" aria-hidden="true">
-          <svg viewBox="0 0 120 120" class="fer fer--espelho">
-            <circle cx="60" cy="50" r="30" fill="none" stroke="currentColor" stroke-width="5"/>
-            <path d="M60 80 L60 102" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
-            <path d="M44 102 H76" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
-            <path class="fer__reflexo" d="M46 58 C50 42 62 34 76 36" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".5"/>
-          </svg>
-        </div>
-        <h3>O espelho de trás</h3>
-        <p>No fim, o espelho de mão mostra a nuca. Se tiver qualquer coisa fora
-           do lugar, é agora que a gente arruma — e não na semana seguinte.</p>
-      </li>
-
-    </ol>
-  </section>
-
-  <div class="listra listra--invertida" aria-hidden="true"></div>
-
-  <!-- ========================= O ESTÚDIO ========================= -->
-  <section class="bloco" id="estudio" aria-labelledby="t-est">
-    <div class="estudio">
-      <div class="estudio__texto">
-        <h2 class="titulo reveal" id="t-est">
-          Uma nota cinco,<br><span class="brilha">de quem já sentou.</span>
-        </h2>
-        <p class="linha reveal">
-          O Tom Jones Barber Studio é pequeno de propósito: um profissional, uma
-          cadeira, agenda no relógio. É o que permite passar quarenta e cinco
-          minutos numa cabeça só — e é por isso que o Google mostra cinco
-          estrelas cheias, sem nenhuma nota abaixo disso.
-        </p>
-        <a class="pilula reveal" href="https://maps.app.goo.gl/ECkU4MRYPJuJSM9DA"
-           target="_blank" rel="noopener">Ver as avaliações no Google</a>
+  <section class="secao" id="barbearia">
+    <div class="wrap">
+      <div class="cabeca aparece">
+        <h2>A barbearia</h2>
+        <p>Uma sala na Vila Bandeirante, com hora marcada e sem sala de espera.</p>
       </div>
 
-      <ul class="depoimentos">
-        <li class="depoimento reveal">
-          <span class="estrelas" aria-label="Cinco estrelas">★★★★★</span>
-          <blockquote><p>Excelente barbeiro! O melhor de Campo Grande.</p></blockquote>
-          <cite>Lucas B. I. Reche <span>· avaliação no Google</span></cite>
-        </li>
-        <li class="depoimento reveal">
-          <span class="estrelas" aria-label="Cinco estrelas">★★★★★</span>
-          <blockquote><p>Tom é um super profissional. Vale a pena conferir.</p></blockquote>
-          <cite>Luciano M. Sanches <span>· Local Guide no Google</span></cite>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- ========================= AGENDAR ========================= -->
-  <section class="agendar" id="agendar" aria-labelledby="t-ag">
-    <div class="agendar__cartao">
-      <h2 class="titulo reveal" id="t-ag">
-        Escolhe o horário<br><span class="brilha">e some com a fila.</span>
-      </h2>
-      <p class="linha reveal">
-        A agenda do estúdio fica aberta no site: você vê os horários que
-        sobraram na semana e reserva o seu em trinta segundos, sem esperar
-        ninguém responder mensagem.
-      </p>
-
-      <div class="agendar__acoes reveal">
-        <a class="pilula pilula--cheia pilula--grande" href="#" data-reservas>Ver horários livres</a>
-        <a class="pilula pilula--grande" href="#" data-zap>Prefiro falar no WhatsApp</a>
+      <div class="galeria aparece">
+        <figure class="foto foto--carvao">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6"
+               stroke-linecap="round" style="color:#F4F2ED">
+            <rect x="8" y="8" width="32" height="24" rx="3"/>
+            <path d="M8 20h32M20 8v24M32 8v24M18 40h12M24 32v8"/>
+          </svg>
+        </figure>
+        <figure class="foto">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6"
+               stroke-linecap="round" stroke-linejoin="round" style="color:#F4F2ED">
+            <path d="M10 34 34 10l5 5L15 39z"/><path d="M8 36l6 6"/>
+          </svg>
+        </figure>
+        <figure class="foto foto--couro">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6"
+               stroke-linecap="round" stroke-linejoin="round" style="color:#F4F2ED">
+            <ellipse cx="24" cy="14" rx="9" ry="8"/>
+            <path d="M18 22h12l-2 20h-8z"/>
+          </svg>
+        </figure>
       </div>
 
-      <dl class="agendar__dados reveal">
-        <div>
-          <dt>Onde fica</dt>
+      <div class="local">
+        <dl class="aparece">
+          <dt>Endereço</dt>
           <dd>
             <a href="https://maps.app.goo.gl/ECkU4MRYPJuJSM9DA" target="_blank" rel="noopener">
-              R. Dr. Mario Quintanilha, 57B<br>
-              Vila Bandeirante · Campo Grande/MS<br>
-              CEP 79006-460
+              R. Dr. Mario Quintanilha, 57B<br>Vila Bandeirante, Campo Grande
             </a>
           </dd>
-        </div>
-        <div>
           <dt>Horário</dt>
-          <dd>Terça a sexta · 9h às 19h<br>Sábado · 8h às 18h<br>Domingo e segunda · fechado</dd>
-        </div>
-        <div>
-          <dt>Telefone e WhatsApp</dt>
+          <dd>Terça a sexta, 9h às 19h<br>Sábado, 8h às 18h</dd>
+          <dt>Telefone</dt>
           <dd><a href="tel:+5567992659409" data-tel>(67) 99265-9409</a></dd>
-        </div>
-      </dl>
+        </dl>
+
+        <iframe class="mapa aparece" loading="lazy" title="Mapa da barbearia"
+          referrerpolicy="no-referrer-when-downgrade"
+          src="https://www.google.com/maps?q=R.+Dr.+Mario+Quintanilha,+57B,+Vila+Bandeirante,+Campo+Grande+-+MS&output=embed"></iframe>
+      </div>
     </div>
   </section>
 
+  <section class="secao secao--escura trabalhos" id="cortes">
+    <div class="wrap">
+      <div class="cabeca aparece">
+        <h2>Cortes</h2>
+        <p>Traga a referência. O corte sai pelo seu rosto, não pelo catálogo.</p>
+      </div>
+
+      <ul class="cortes aparece">
+        <li class="corte">
+          <svg viewBox="4 4 192 202" role="img" aria-label="Fade baixo">
+            <use href="#rosto"/>
+            <g clip-path="url(#k-cabeca)">
+            <g clip-path="url(#k-fade-baixo)">
+              <rect x="0" y="0" width="200" height="126" fill="#C79A55"/>
+              <rect x="0" y="126" width="200" height="30" fill="#A9803F"/>
+              <rect x="0" y="156" width="200" height="60" fill="#7A5B2E"/>
+            </g>
+            </g>
+          </svg>
+          <h3>Fade baixo</h3>
+        </li>
+        <li class="corte">
+          <svg viewBox="4 4 192 202" role="img" aria-label="Fade alto">
+            <use href="#rosto"/>
+            <g clip-path="url(#k-cabeca)">
+            <g clip-path="url(#k-fade-alto)">
+              <rect x="0" y="0" width="200" height="84" fill="#C79A55"/>
+              <rect x="0" y="84" width="200" height="24" fill="#A9803F"/>
+              <rect x="0" y="108" width="200" height="60" fill="#7A5B2E"/>
+            </g>
+            </g>
+          </svg>
+          <h3>Fade alto</h3>
+        </li>
+        <li class="corte">
+          <svg viewBox="4 4 192 202" role="img" aria-label="Undercut">
+            <use href="#rosto"/>
+            <g clip-path="url(#k-cabeca)">
+            <g clip-path="url(#k-undercut)">
+              <rect x="0" y="0" width="200" height="92" fill="#C79A55"/>
+            </g>
+            <g clip-path="url(#k-rapado)">
+              <rect x="0" y="88" width="200" height="90" fill="#5E4623"/>
+            </g>
+            </g>
+          </svg>
+          <h3>Undercut</h3>
+        </li>
+        <li class="corte">
+          <svg viewBox="4 4 192 202" role="img" aria-label="Social com risco">
+            <use href="#rosto"/>
+            <g clip-path="url(#k-cabeca)">
+            <g clip-path="url(#k-social)">
+              <rect x="0" y="0" width="200" height="132" fill="#C79A55"/>
+              <rect x="0" y="132" width="200" height="28" fill="#A9803F"/>
+              <rect x="0" y="160" width="200" height="60" fill="#7A5B2E"/>
+            </g>
+            </g>
+          <path stroke="#1E2024" stroke-width="4" stroke-linecap="round" fill="none" d="M74 88c24-9 50-7 72 6"/>
+          </svg>
+          <h3>Social com risco</h3>
+        </li>
+        <li class="corte">
+          <svg viewBox="4 4 192 202" role="img" aria-label="Pompadour">
+            <use href="#rosto"/>
+            <g clip-path="url(#k-cabeca-topete)">
+            <g clip-path="url(#k-pompadour)">
+              <rect x="0" y="0" width="200" height="172" fill="#C79A55"/>
+            </g>
+            </g>
+          </svg>
+          <h3>Pompadour</h3>
+        </li>
+        <li class="corte">
+          <svg viewBox="4 4 192 202" role="img" aria-label="Máquina baixa">
+            <use href="#rosto"/>
+            <g clip-path="url(#k-cabeca)">
+            <g clip-path="url(#k-maquina)">
+              <rect x="0" y="0" width="200" height="176" fill="#8A6835"/>
+            </g>
+            </g>
+          </svg>
+          <h3>Máquina baixa</h3>
+        </li>
+      </ul>
+
+      <div class="notas">
+        <blockquote class="nota aparece">
+          <span class="estrelas" aria-label="Cinco estrelas">★★★★★</span>
+          <p>Excelente barbeiro. O melhor de Campo Grande.</p>
+          <footer>Lucas Reche, no Google</footer>
+        </blockquote>
+        <blockquote class="nota aparece">
+          <span class="estrelas" aria-label="Cinco estrelas">★★★★★</span>
+          <p>Tom é um super profissional. Vale a pena conferir.</p>
+          <footer>Luciano Sanches, no Google</footer>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section class="chamada" id="agendar">
+    <div class="wrap">
+      <h2>Marque seu horário</h2>
+      <div class="botoes">
+        <a class="btn btn--solido" href="#" data-reservas>Ver horários livres</a>
+        <a class="btn" href="#" data-zap>WhatsApp</a>
+      </div>
+      <nav class="redes">
+        <a href="https://instagram.com" target="_blank" rel="noopener">Instagram</a>
+        <a href="#" data-zap>WhatsApp</a>
+        <a href="https://maps.app.goo.gl/ECkU4MRYPJuJSM9DA" target="_blank" rel="noopener">Google</a>
+      </nav>
+    </div>
+  </section>
 </main>
 
 <footer class="rodape">
-  <div class="rodape__linha">
-    <a class="topo__marca" href="#" aria-label="Tom Jones Barber Studio, topo da página">
-      <span class="topo__poste" aria-hidden="true"><i></i></span>
-      <span>Tom Jones<em>Barber Studio</em></span>
-    </a>
-    <p class="rodape__contato">
-      R. Dr. Mario Quintanilha, 57B — Vila Bandeirante, Campo Grande/MS<br>
-      <a href="tel:+5567992659409" data-tel>(67) 99265-9409</a>
-    </p>
+  <div class="wrap rodape__linha">
+    <p>R. Dr. Mario Quintanilha, 57B, Campo Grande</p>
+    <p><a href="tel:+5567992659409" data-tel>(67) 99265-9409</a></p>
+    <p><a href="https://instagram.com/velo.mkt" target="_blank" rel="noopener">Velo</a></p>
   </div>
-  <p class="rodape__credito">
-    © <span data-ano>2026</span> Tom Jones Barber Studio · Site por
-    <a href="https://instagram.com/velo.mkt" target="_blank" rel="noopener">Velo</a>
-  </p>
 </footer>
 
-<!-- Dados estruturados: é o que faz o estúdio aparecer no card do Google com
-     endereço, horário e nota. Precisa ser lido sem executar script, por isso
-     está escrito à mão e não montado pelo dados.js. -->
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
-  "@type": "HairSalon",
-  "name": "Tom Jones Barber Studio",
-  "description": "Barbearia com horário marcado na Vila Bandeirante, Campo Grande/MS. Corte personalizado, barba na navalha e toalha quente.",
-  "url": "https://tomjones.com.br/",
-  "telephone": "+5567992659409",
-  "priceRange": "R$ 20 - R$ 85",
-  "image": "https://tomjones.com.br/images/og.jpg",
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": "R. Dr. Mario Quintanilha, 57B",
-    "addressLocality": "Campo Grande",
-    "addressRegion": "MS",
-    "postalCode": "79006-460",
-    "addressCountry": "BR"
-  },
-  "geo": { "@type": "GeoCoordinates", "latitude": -20.4697, "longitude": -54.6201 },
-  "hasMap": "https://maps.app.goo.gl/ECkU4MRYPJuJSM9DA",
-  "openingHoursSpecification": [
-    { "@type": "OpeningHoursSpecification",
-      "dayOfWeek": ["Tuesday","Wednesday","Thursday","Friday"],
-      "opens": "09:00", "closes": "19:00" },
-    { "@type": "OpeningHoursSpecification",
-      "dayOfWeek": "Saturday", "opens": "08:00", "closes": "18:00" }
+  "@context":"https://schema.org",
+  "@type":"HairSalon",
+  "name":"Tom Jones Barber Studio",
+  "url":"https://tomjones.com.br/",
+  "telephone":"+5567992659409",
+  "priceRange":"$$",
+  "address":{"@type":"PostalAddress","streetAddress":"R. Dr. Mario Quintanilha, 57B","addressLocality":"Campo Grande","addressRegion":"MS","postalCode":"79006-460","addressCountry":"BR"},
+  "geo":{"@type":"GeoCoordinates","latitude":-20.4697,"longitude":-54.6201},
+  "hasMap":"https://maps.app.goo.gl/ECkU4MRYPJuJSM9DA",
+  "openingHoursSpecification":[
+    {"@type":"OpeningHoursSpecification","dayOfWeek":["Tuesday","Wednesday","Thursday","Friday"],"opens":"09:00","closes":"19:00"},
+    {"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"08:00","closes":"18:00"}
   ],
-  "aggregateRating": {
-    "@type": "AggregateRating",
-    "ratingValue": "5.0",
-    "reviewCount": "4",
-    "bestRating": "5"
-  },
-  "makesOffer": [
-    { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Corte personalizado" },
-      "price": "50.00", "priceCurrency": "BRL" },
-    { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Barba na navalha" },
-      "price": "40.00", "priceCurrency": "BRL" },
-    { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Corte + barba" },
-      "price": "85.00", "priceCurrency": "BRL" }
-  ]
+  "aggregateRating":{"@type":"AggregateRating","ratingValue":"5.0","reviewCount":"4","bestRating":"5"}
 }
 </script>
 

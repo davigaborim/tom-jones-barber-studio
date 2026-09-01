@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agendar — Tom Jones Barber Studio</title>
+<title>Agendar | Tom Jones Barber Studio</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0B0E15">
+<meta name="theme-color" content="#F4F2ED">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Archivo+Black&family=DM+Mono:wght@400&display=swap">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -17,78 +17,60 @@
 <div class="folha">
 
   <header class="topo">
-    <span class="poste" aria-hidden="true"><i></i></span>
-    <h2 class="topo__nome" data-nome>Carregando<small data-cidade></small></h2>
-    <a class="topo__voltar" data-site hidden>voltar ao site</a>
+    <h2 data-nome>Agenda<span data-cidade></span></h2>
+    <a class="voltar" data-site hidden>voltar ao site</a>
   </header>
 
   <main>
-
-  <p class="recado" style="border-color:rgba(46,91,212,.45);background:rgba(46,91,212,.12);margin-bottom:24px">
-    <b>Demonstração.</b> A agenda abaixo funciona de verdade — expediente,
-    duração de cada serviço e horários ocupados —, mas roda dentro deste
-    navegador. Instalado no servidor, o barbeiro vê cada reserva no painel dele.
-  </p>
-
-    <!-- ====================== ESCOLHENDO ====================== -->
     <div data-escolha>
-      <h1>Escolhe o horário<br><span class="brilha">e pronto.</span></h1>
-      <p class="sub">Sem mensagem, sem esperar resposta. O horário fica reservado no seu nome na hora.</p>
+      <h1>Escolha o horário</h1>
+
+      <p class="recado" style="border-color:var(--anil);color:var(--anil)">
+        Demonstração. A agenda funciona, mas a reserva fica só neste navegador.
+      </p>
 
       <p class="recado" data-erro hidden></p>
 
-      <section class="passo" data-passo="servico">
-        <p class="passo__titulo"><b>1</b> O que você vai fazer</p>
-        <div class="escolhas servicos" data-lista-servicos>
-          <p class="carregando">carregando os serviços</p>
-        </div>
+      <section class="passo" style="margin-top:26px">
+        <h3>Serviço</h3>
+        <ul class="servicos" data-lista-servicos>
+          <li><p class="carregando" style="padding:16px 18px">carregando</p></li>
+        </ul>
       </section>
 
       <section class="passo" data-passo="dia" hidden>
-        <p class="passo__titulo"><b>2</b> Que dia</p>
+        <h3>Dia</h3>
         <div class="dias" data-lista-dias></div>
       </section>
 
       <section class="passo" data-passo="hora" hidden>
-        <p class="passo__titulo"><b>3</b> Que horas</p>
-        <div class="horarios" data-lista-horas></div>
+        <h3>Horário</h3>
+        <div class="horas" data-lista-horas></div>
       </section>
 
       <section class="passo" data-passo="dados" hidden>
-        <p class="passo__titulo"><b>4</b> Seus dados</p>
+        <h3>Seus dados</h3>
         <form data-formulario novalidate>
           <div class="campos">
             <div class="campo">
               <label for="nome">Nome</label>
-              <input id="nome" name="nome" type="text" autocomplete="name"
-                     maxlength="60" placeholder="Como o barbeiro te chama" required>
+              <input id="nome" name="nome" type="text" autocomplete="name" maxlength="60" required>
             </div>
             <div class="campo">
-              <label for="telefone">Celular com DDD</label>
+              <label for="telefone">Celular</label>
               <input id="telefone" name="telefone" type="tel" inputmode="numeric"
-                     autocomplete="tel" maxlength="16" placeholder="(67) 9 9999-9999" required>
-            </div>
-            <div class="campo campo--largo">
-              <label for="obs">Alguma observação (opcional)</label>
-              <textarea id="obs" name="obs" maxlength="200"
-                        placeholder="Ex.: quero manter o comprimento em cima, vou levar foto"></textarea>
+                     autocomplete="tel" maxlength="16" placeholder="(67) 99999-9999" required>
             </div>
           </div>
-          <div class="acoes">
-            <button class="botao botao--cheio" type="submit" data-confirmar>Confirmar reserva</button>
-            <button class="botao" type="button" data-recomecar>Recomeçar</button>
-          </div>
+          <button class="btn btn--solido btn--largo" type="submit" data-confirmar>Confirmar</button>
         </form>
       </section>
     </div>
 
-    <!-- ====================== CONFIRMADO ====================== -->
     <div data-pronto hidden>
-      <h1>Cadeira reservada<br><span class="brilha">no seu nome.</span></h1>
-      <p class="sub">Anota o código: é ele que cancela ou remarca depois.</p>
-
+      <h1>Horário reservado</h1>
       <div class="pronto">
-        <p class="passo__titulo" style="margin-bottom:0"><b>✓</b> Código da reserva</p>
+        <p class="pronto__rotulo">Código</p>
         <p class="pronto__codigo" data-codigo></p>
         <dl>
           <div><dt>Quando</dt><dd data-quando></dd></div>
@@ -96,42 +78,33 @@
           <div><dt>Onde</dt><dd data-endereco></dd></div>
         </dl>
       </div>
-
       <div class="acoes">
-        <a class="botao botao--cheio" data-ics download>Salvar no calendário</a>
-        <a class="botao botao--zap" data-zap target="_blank" rel="noopener">Avisar no WhatsApp</a>
-        <button class="botao" type="button" data-outro>Marcar outro horário</button>
+        <a class="btn btn--solido" data-ics download>Salvar no calendário</a>
+        <a class="btn" data-zap target="_blank" rel="noopener">WhatsApp</a>
       </div>
     </div>
 
-    <!-- ====================== CANCELAMENTO ====================== -->
-    <details data-cancelamento>
-      <summary class="rodape" style="cursor:pointer">Já tenho horário marcado e preciso cancelar</summary>
-      <form data-form-cancelar style="margin-top:18px">
-        <div class="campos">
-          <div class="campo">
-            <label for="codigo">Código da reserva</label>
-            <input id="codigo" name="codigo" type="text" maxlength="12"
-                   placeholder="Ex.: K7PQ4M" style="text-transform:uppercase" required>
-          </div>
-          <div class="campo">
-            <label for="fone-cancelar">Celular usado na reserva</label>
-            <input id="fone-cancelar" name="telefone" type="tel" inputmode="numeric"
-                   maxlength="16" placeholder="(67) 9 9999-9999" required>
-          </div>
+    <form data-form-cancelar hidden style="margin-top:26px">
+      <h3 style="font-family:var(--dado);font-weight:400;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--cinza);margin:0 0 12px">Cancelar</h3>
+      <div class="campos">
+        <div class="campo">
+          <label for="codigo">Código</label>
+          <input id="codigo" name="codigo" type="text" maxlength="12" style="text-transform:uppercase" required>
         </div>
-        <p class="recado" data-erro-cancelar hidden></p>
-        <div class="acoes">
-          <button class="botao" type="submit">Cancelar minha reserva</button>
+        <div class="campo">
+          <label for="fone-cancelar">Celular</label>
+          <input id="fone-cancelar" name="telefone" type="tel" inputmode="numeric" maxlength="16" required>
         </div>
-      </form>
-    </details>
+      </div>
+      <p class="recado" data-erro-cancelar hidden style="margin-top:16px;margin-bottom:0"></p>
+      <button class="btn btn--largo" type="submit">Cancelar reserva</button>
+    </form>
   </main>
 
-  <p class="rodape">
-    <span data-endereco-rodape></span><br>
-    Sistema de reservas por <a href="https://instagram.com/velo.mkt" target="_blank" rel="noopener">Velo</a>.
-  </p>
+  <div class="rodape">
+    <span data-endereco-rodape></span>
+    <button type="button" data-abre-cancelar>Já tenho horário marcado</button>
+  </div>
 </div>
 
 <script src="demo.js"></script>

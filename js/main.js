@@ -1,117 +1,143 @@
-/* ===================================================================
-   Comportamento da página. Nada aqui é obrigatório para ler o site:
-   se este arquivo não carregar, o HTML continua completo e clicável.
-   =================================================================== */
+/* ==========================================================================
+   Nada aqui é obrigatório para ler o site. Sem JavaScript a página segue
+   inteira, com os blocos visíveis e os links funcionando.
+   ========================================================================== */
 (function () {
   "use strict";
 
   var d = window.DADOS || {};
+  var doc = document.documentElement;
 
-  /* O <html> nasce com a marca "js-movimento" para os blocos já virem
-     invisíveis. Como chegamos, o cronômetro de segurança não precisa
-     mais disparar. */
-  clearTimeout(window.__seguranca);
+  doc.classList.add("js");
 
   var semMovimento = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* Só para a prévia no GitHub Pages. Lá não existe o servidor de
-     reservas em Node; a demonstração da agenda mora numa pasta ao lado,
-     rodando dentro do próprio navegador. Em produção (domínio próprio)
-     a condição é falsa e vale o endereço escrito no dados.js. */
-  var previa = location.hostname.endsWith(".github.io");
-  if (previa) d.reservas = "reservas/";
+  /* ----- contato -----------------------------------------------------------
+     Os números estão escritos à mão no HTML para funcionarem sem script e
+     para o Google ler sem executar nada. Quando o script roda, ele
+     reescreve tudo a partir do dados.js, que é a fonte. */
 
-  /* ------------------------- contato ------------------------- */
-
-  // (67) 99265-9409 a partir de 5567992659409
-  function formataNumero(digitos) {
+  function formata(digitos) {
     var n = String(digitos).replace(/\D/g, "").replace(/^55/, "");
-    var ddd = n.slice(0, 2), resto = n.slice(2);
-    var meio = resto.length > 8 ? 5 : 4;
-    return "(" + ddd + ") " + resto.slice(0, meio) + "-" + resto.slice(meio);
+    var meio = n.length > 10 ? 7 : 6;
+    return "(" + n.slice(0, 2) + ") " + n.slice(2, meio) + "-" + n.slice(meio);
   }
 
   if (d.whatsapp) {
     var zap = "https://wa.me/" + d.whatsapp +
               (d.recado ? "?text=" + encodeURIComponent(d.recado) : "");
     [].forEach.call(document.querySelectorAll("[data-zap]"), function (a) {
-      a.href = zap;
-      a.target = "_blank";
-      a.rel = "noopener";
+      a.href = zap; a.target = "_blank"; a.rel = "noopener";
     });
     [].forEach.call(document.querySelectorAll("[data-tel]"), function (a) {
       a.href = "tel:+" + d.whatsapp;
-      a.textContent = formataNumero(d.whatsapp);
+      a.textContent = formata(d.whatsapp);
     });
   }
 
-  if (d.reservas) {
+  /* Na prévia do GitHub Pages não existe servidor de reservas: a
+     demonstração mora numa pasta ao lado. Em produção vale o endereço do
+     dados.js. */
+  var reservas = location.hostname.endsWith(".github.io") ? "reservas/" : d.reservas;
+  if (reservas) {
     [].forEach.call(document.querySelectorAll("[data-reservas]"), function (a) {
-      a.href = d.reservas;
+      a.href = reservas;
     });
   }
 
-  var ano = document.querySelector("[data-ano]");
-  if (ano) ano.textContent = new Date().getFullYear();
-
-  /* ------------------- preços vindos da agenda -------------------
-     A landing e o sistema de reservas moram em endereços diferentes e
-     poderiam discordar de preço — que é o tipo de erro que o cliente
-     descobre na hora de pagar. Então quem manda é a agenda: se ela
-     responder, os valores do HTML são reescritos. Se não responder (ou
-     estiver em outro domínio sem liberação), fica o que já está escrito
-     e ninguém percebe. */
-  if (d.reservas && !previa && window.fetch) {
-    fetch(d.reservas + "/api/config", { mode: "cors" })
-      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-      .then(function (cfg) {
-        (cfg.servicos || []).forEach(function (s) {
-          var li = document.querySelector('[data-servico="' + s.id + '"]');
-          if (!li) return;
-          var preco = li.querySelector("[data-preco]");
-          var dur = li.querySelector("[data-duracao]");
-          if (preco && typeof s.preco === "number") {
-            preco.textContent = "R$ " + s.preco.toFixed(2).replace(".", ",").replace(",00", "");
-          }
-          if (dur && s.minutos) {
-            dur.textContent = s.minutos >= 60
-              ? Math.floor(s.minutos / 60) + "h" + (s.minutos % 60 ? s.minutos % 60 : "")
-              : s.minutos + " min";
-          }
-        });
-      })
-      .catch(function () { /* silêncio de propósito: o HTML já tem a resposta */ });
-  }
-
-  /* --------------------- topo que ganha fundo --------------------- */
+  /* ----- cabeçalho ------------------------------------------------------- */
 
   var topo = document.querySelector(".topo");
-  function marcaTopo() {
-    if (topo) topo.classList.toggle("desceu", window.scrollY > 40);
+  function marcaTopo() { topo.classList.toggle("desceu", scrollY > 8); }
+
+  /* ----- a tesoura --------------------------------------------------------
+     A emenda é uma caixa da altura exata do corte: o triângulo que a
+     diagonal recorta cabe dentro dela. Então a linha vai do canto de baixo
+     à esquerda ao canto de cima à direita, e a tesoura só precisa andar de
+     um canto ao outro conforme a página sobe.
+
+     Tudo por translate3d: é transformação, então a placa de vídeo resolve
+     sem repintar a página. */
+
+  var emenda = document.querySelector(".emenda");
+  var tesoura = document.querySelector(".tesoura");
+  var geometria = { largura: 0, altura: 0 };
+
+  function medir() {
+    if (!emenda) return;
+    geometria.largura = emenda.clientWidth;
+    geometria.altura = emenda.clientHeight;
+    tesoura.style.setProperty(
+      "--giro", (-Math.atan2(geometria.altura, geometria.largura) * 180 / Math.PI) + "deg"
+    );
   }
+
+  function moveTesoura() {
+    if (!emenda || semMovimento) return;
+
+    var caixa = emenda.getBoundingClientRect();
+    var alturaTela = innerHeight;
+
+    // 0 quando a emenda entra pela base da tela, 1 quando chega à metade
+    var p = (alturaTela * 0.94 - caixa.top) / (alturaTela * 0.44);
+    p = p < 0 ? 0 : p > 1 ? 1 : p;
+
+    // getBoundingClientRect, e não offsetWidth: offsetWidth é propriedade
+    // de elemento HTML e não existe em <svg>, o que devolvia NaN e
+    // deixava a tesoura parada no canto
+    var caixaTesoura = tesoura.getBoundingClientRect();
+
+    // presa dentro da página: no fim do corte, a metade direita dela
+    // passava da borda e alargava o documento em alguns pixels
+    var x = p * geometria.largura - caixaTesoura.width / 2;
+    x = Math.max(0, Math.min(x, geometria.largura - caixaTesoura.width));
+    tesoura.style.setProperty("--x", x + "px");
+    tesoura.style.setProperty("--y", (geometria.altura * (1 - p) - caixaTesoura.height / 2) + "px");
+
+    // some nas pontas: antes de começar a cortar e depois de terminar
+    tesoura.style.opacity = p <= 0.01 || p >= 0.97 ? 0 : 1;
+    emenda.classList.toggle("cortando", p > 0.01 && p < 0.97);
+  }
+
+  /* ----- laço de rolagem --------------------------------------------------
+     Um requestAnimationFrame só, compartilhado. Ler getBoundingClientRect
+     direto no evento de scroll obriga o navegador a recalcular o layout
+     dezenas de vezes por segundo, e é isso que faz o site engasgar. */
+
+  var agendado = false;
+  function aoRolar() {
+    if (agendado) return;
+    agendado = true;
+    requestAnimationFrame(function () {
+      marcaTopo();
+      moveTesoura();
+      agendado = false;
+    });
+  }
+
+  addEventListener("scroll", aoRolar, { passive: true });
+  addEventListener("resize", function () { medir(); aoRolar(); });
+
+  medir();
   marcaTopo();
-  addEventListener("scroll", marcaTopo, { passive: true });
+  moveTesoura();
 
-  /* ------------------------ aparecimento ------------------------ */
+  /* ----- entrada dos blocos ---------------------------------------------- */
 
-  var alvos = [].slice.call(document.querySelectorAll(".reveal"));
+  var alvos = [].slice.call(document.querySelectorAll(".aparece"));
 
   if (semMovimento || !("IntersectionObserver" in window)) {
-    document.documentElement.classList.remove("js-movimento");
+    alvos.forEach(function (a) { a.classList.add("veio"); });
     return;
   }
 
   var olho = new IntersectionObserver(function (itens) {
     itens.forEach(function (i) {
       if (!i.isIntersecting) return;
-      // o atraso escalonado é por vizinho, não pela ordem na página:
-      // assim o último bloco não espera dois segundos para entrar
-      var irmaos = [].slice.call(i.target.parentNode.children);
-      i.target.style.transitionDelay = Math.min(irmaos.indexOf(i.target), 5) * 70 + "ms";
       i.target.classList.add("veio");
       olho.unobserve(i.target);
     });
-  }, { rootMargin: "0px 0px -12% 0px", threshold: 0.05 });
+  }, { rootMargin: "0px 0px -10% 0px", threshold: 0.08 });
 
   alvos.forEach(function (a) { olho.observe(a); });
 })();

@@ -1,569 +1,375 @@
-/* ===================================================================
-   Tom Jones Barber Studio
-   -------------------------------------------------------------------
-   A página inteira sai de três cores: as do poste da porta. Vermelho e
-   azul são o movimento, o osso é o texto, e o latão é o metal do
-   estúdio (tesoura, espelho, cadeira). Não entra cor que não venha daí.
-   =================================================================== */
+/* ==========================================================================
+   TOM JONES BARBER STUDIO — Campo Grande/MS
+
+   Paleta: os materiais de uma barbearia de verdade. Couro da cadeira,
+   azul do letreiro esmaltado, latão dos ferros, cal da parede. Nenhum
+   degradê: cor chapada, como tinta.
+
+   Sumário
+     0. Tokens          5. O profissional
+     1. Base            6. A barbearia
+     2. Peças           7. Cortes e avaliações
+     3. Cabeçalho       8. Agendar e rodapé
+     4. Abertura        9. Telas estreitas
+   ========================================================================== */
+
+/* ==========================================================================
+   0. TOKENS
+   ========================================================================== */
 
 :root{
-  --tinta:    #0B0E15;   /* preto azulado do fundo */
-  --tinta-2:  #111725;   /* um degrau acima, para blocos */
-  --osso:     #F4F1EA;   /* branco quente do poste = cor do texto */
-  --fumo:     #A7AEBC;   /* texto secundário */
-  --rubi:     #D8342F;
-  --anil:     #2E5BD4;
-  --latao:    #E7A93B;
+  /* tinta */
+  --carvao:#16171A;
+  --cinza:#6E6A64;            /* texto fraco. 4,80:1 na cal, 5,37:1 no branco */
+  --linha:#E2DED6;
 
-  --borda:    rgba(244,241,234,.10);
-  --vidro:    linear-gradient(160deg, rgba(244,241,234,.07), rgba(244,241,234,.02));
+  /* papel */
+  --cal:#F4F2ED;              /* parede */
+  --porcelana:#FFFFFF;        /* azulejo */
 
-  /* período das listras e o quanto é preciso andar para o desenho
-     voltar ao mesmo lugar — com 120deg a conta fecha redonda:
-     vertical = período ÷ cos(60°) = período × 2 */
-  --listra-periodo: 96px;
-  --listra-passo-y: 192px;
-  --listra-passo-x: 110.851px;
+  /* cor */
+  --couro:#8E2A2A;            /* a cadeira. 7,46:1 na cal */
+  --couro-fundo:#761F1F;
+  --couro-claro:#D0736B;      /* o mesmo couro para fundo escuro: 5,42:1 */
+  --anil:#1F3A6E;             /* o letreiro esmaltado */
+  --latao:#A9803F;            /* os ferros. NÃO usar em texto pequeno sobre
+                                 claro: dá 3,21:1. No carvão dá 4,99:1 */
 
-  --raio:     22px;
-  --largura:  min(1180px, 92vw);
+  /* tipo */
+  --display:"Archivo Black","Arial Black",system-ui,sans-serif;
+  --corpo:"Archivo","Segoe UI",system-ui,sans-serif;
+  --dado:"DM Mono",ui-monospace,"Courier New",monospace;
+
+  /* medidas */
+  --wrap:1120px;
+  --gut:clamp(22px,5vw,44px);
+  --secao:clamp(72px,10vw,132px);
+  --raio:14px;
+
+  /* a altura da diagonal que a tesoura corta */
+  --corte:clamp(52px,7vw,118px);
 }
 
-*{ box-sizing:border-box; }
+/* ==========================================================================
+   1. BASE
+   ========================================================================== */
+
+*,*::before,*::after{ box-sizing:border-box; }
 
 html{
   scroll-behavior:smooth;
-  /* o halo do poste vaza de propósito para fora da coluna; sem isto ele
-     inventa uma barra de rolagem horizontal em tela larga */
+  scroll-padding-top:88px;
+  -webkit-text-size-adjust:100%;
   overflow-x:clip;
 }
 
 body{
   margin:0;
-  background:var(--tinta);
-  color:var(--osso);
-  font:400 17px/1.65 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  background:var(--cal);
+  color:var(--carvao);
+  font-family:var(--corpo);
+  font-size:clamp(16px,.4vw + 15px,17.5px);
+  line-height:1.6;
   -webkit-font-smoothing:antialiased;
-  overflow-x:hidden;
 }
 
-/* brilho fixo no fundo: dá profundidade sem pesar nada */
-body::before{
-  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
-  background:
-    radial-gradient(60vw 50vh at 78% 8%,  rgba(216,52,47,.20),  transparent 60%),
-    radial-gradient(55vw 45vh at 12% 42%, rgba(46,91,212,.16),  transparent 62%),
-    radial-gradient(70vw 60vh at 60% 96%, rgba(231,169,59,.10), transparent 65%);
-}
-body > *{ position:relative; z-index:1; }
-
-img,svg{ max-width:100%; }
+img{ max-width:100%; height:auto; display:block; }
 a{ color:inherit; }
+ul{ margin:0; padding:0; list-style:none; }
 
-.fora-de-tela{ position:absolute; width:0; height:0; overflow:hidden; }
+h1,h2,h3{
+  margin:0;
+  font-family:var(--display);
+  font-weight:400;
+  line-height:.98;
+  letter-spacing:-.028em;
+  text-transform:uppercase;
+  text-wrap:balance;
+}
+p{ margin:0; text-wrap:pretty; }
+
+h1{ font-size:clamp(40px,7.4vw,84px); }
+h2{ font-size:clamp(29px,4.4vw,52px); }
+h3{ font-size:clamp(17px,1.6vw,21px); letter-spacing:-.02em; }
+
+::selection{ background:var(--couro); color:var(--porcelana); }
+:focus-visible{ outline:3px solid var(--anil); outline-offset:3px; border-radius:4px; }
+
+.wrap{ width:100%; max-width:var(--wrap); margin-inline:auto; padding-inline:var(--gut); }
 
 .pular{
-  position:absolute; left:-9999px; top:0; z-index:99;
-  background:var(--osso); color:var(--tinta); padding:12px 18px; border-radius:0 0 12px 0;
-  font-weight:600;
+  position:absolute; left:-9999px; top:10px; z-index:200;
+  background:var(--carvao); color:var(--cal);
+  padding:12px 20px; border-radius:999px; text-decoration:none; font-weight:600;
 }
-.pular:focus{ left:0; }
+.pular:focus{ left:12px; }
 
-::selection{ background:var(--rubi); color:var(--osso); }
+/* ==========================================================================
+   2. PEÇAS
+   ========================================================================== */
 
-:focus-visible{ outline:2px solid var(--latao); outline-offset:3px; border-radius:6px; }
-
-/* ============================ TIPOGRAFIA ============================ */
-
-h1,h2,h3{ margin:0; font-weight:400; }
-
-.heroi__titulo, .titulo{
-  font-family:Anton, "Arial Narrow", sans-serif;
-  text-transform:uppercase;
-  line-height:.94;
-  letter-spacing:-.005em;
+.btn{
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:15px 30px; border-radius:999px;
+  border:1.5px solid var(--carvao);
+  background:transparent; color:var(--carvao);
+  font:inherit; font-size:16px; font-weight:600; text-decoration:none;
+  transition:background .18s, color .18s, border-color .18s;
 }
-.heroi__titulo{ font-size:clamp(50px, 8.2vw, 108px); }
-.titulo{ font-size:clamp(38px, 5.4vw, 68px); }
+.btn:hover{ background:var(--carvao); color:var(--cal); }
 
-/* a linha de destaque muda de família de propósito: o serifado em
-   itálico é o lado antigo da barbearia, o Anton é o lado novo */
-.brilha{
-  font-family:"DM Serif Display", Georgia, serif;
-  font-style:italic; text-transform:none; letter-spacing:0;
-  background:linear-gradient(96deg, var(--latao) 4%, #F0743F 46%, var(--rubi) 92%);
-  -webkit-background-clip:text; background-clip:text; color:transparent;
-  padding-right:.08em;   /* o itálico encosta na borda e o degradê corta */
+.btn--solido{ background:var(--couro); border-color:var(--couro); color:var(--porcelana); }
+.btn--solido:hover{ background:var(--couro-fundo); border-color:var(--couro-fundo); color:var(--porcelana); }
+
+.btn--pq{ padding:10px 20px; font-size:14.5px; }
+
+.btn--claro{ border-color:var(--cal); color:var(--cal); }
+.btn--claro:hover{ background:var(--cal); color:var(--carvao); }
+
+.botoes{ display:flex; flex-wrap:wrap; gap:12px; }
+
+/* O mono é reservado ao que se lê como dado: hora, endereço, nota. É o
+   mesmo papel que ele tem na tabela colada no espelho da barbearia. */
+.secao{ padding-block:var(--secao); }
+.secao--branca{ background:var(--porcelana); }
+.secao--escura{ background:var(--carvao); color:var(--cal); }
+
+.cabeca{ margin-bottom:clamp(32px,4vw,54px); }
+.cabeca p{ margin-top:16px; max-width:34ch; color:var(--cinza); }
+.secao--escura .cabeca p{ color:#A8A49C; }
+
+/* Placeholders de foto: blocos desenhados de propósito, para a página não
+   parecer quebrada antes das fotos reais entrarem. Para trocar, basta
+   colocar um <img> dentro da figure. */
+.foto{
+  margin:0; position:relative; overflow:hidden;
+  border-radius:var(--raio); background:var(--anil);
+  display:grid; place-items:center;
 }
+.foto svg{ width:52%; max-width:150px; opacity:.34; }
+.foto--couro{ background:var(--couro); }
+.foto--carvao{ background:var(--carvao); }
+.foto img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 
-.linha{
-  margin:22px 0 0; max-width:56ch;
-  color:var(--fumo); font-size:clamp(16px,1.5vw,18.5px); font-weight:300;
-}
+.aparece{ opacity:0; transform:translateY(18px); }
+.js .aparece{ transition:opacity .55s ease, transform .55s ease; }
+.aparece.veio{ opacity:1; transform:none; }
 
-.estrelas{ color:var(--latao); letter-spacing:.14em; font-size:.85em; }
+/* ==========================================================================
+   3. CABEÇALHO
+   ========================================================================== */
 
-/* ============================= PÍLULAS ============================= */
-
-.pilula{
-  display:inline-flex; align-items:center; justify-content:center; gap:10px;
-  padding:14px 26px; border-radius:999px;
-  border:1px solid rgba(244,241,234,.22);
-  background:rgba(244,241,234,.04);
-  color:var(--osso); text-decoration:none;
-  font-size:15px; font-weight:500; letter-spacing:.01em;
-  transition:transform .25s, background .25s, border-color .25s, box-shadow .25s;
-}
-.pilula:hover{
-  transform:translateY(-2px);
-  background:rgba(244,241,234,.09);
-  border-color:rgba(244,241,234,.4);
-}
-.pilula--cheia{
-  border-color:transparent;
-  background:linear-gradient(120deg, var(--latao), #E2593A 58%, var(--rubi));
-  color:#1A0D08; font-weight:600;
-  box-shadow:0 10px 30px -10px rgba(216,52,47,.75), inset 0 1px 0 rgba(255,255,255,.45);
-}
-.pilula--cheia:hover{
-  box-shadow:0 16px 40px -12px rgba(216,52,47,.9), inset 0 1px 0 rgba(255,255,255,.55);
-  background:linear-gradient(120deg, #F2BC55, #E96A46 58%, #E44039);
-}
-.pilula--fina{ padding:10px 20px; font-size:14px; }
-.pilula--grande{ padding:17px 32px; font-size:16.5px; }
-
-/* ============================== TOPO ============================== */
-
-/* A barra é larga como a página e o conteúdo dela é que fica na coluna.
-   Foi assim que resolvi o fundo escuro atravessar a tela inteira sem
-   ninguém precisar de -50vw — que empurrava a página para o lado e
-   fazia aparecer barra de rolagem horizontal. */
 .topo{
-  position:sticky; top:0; z-index:40;
-  display:flex; align-items:center; gap:28px;
-  width:100%; padding:16px calc((100% - var(--largura)) / 2);
+  position:sticky; top:0; z-index:50;
+  background:rgba(244,242,237,.92);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid transparent;
+  transition:border-color .2s;
 }
-/* o fundo só entra depois que a página desce — no alto ela flutua
-   sobre o poste */
-.topo::before{
-  content:""; position:absolute; inset:0;
-  background:rgba(11,14,21,.82);
-  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
-  border-bottom:1px solid var(--borda);
-  opacity:0; transition:opacity .3s; pointer-events:none;
+.topo.desceu{ border-bottom-color:var(--linha); }
+.topo__linha{
+  display:flex; align-items:center; justify-content:space-between; gap:20px;
+  padding-block:14px;
 }
-.topo.desceu::before{ opacity:1; }
-.topo > *{ position:relative; }
-
-.topo__marca{
-  display:flex; align-items:center; gap:12px;
-  text-decoration:none; margin-right:auto;
-  font-family:Anton, sans-serif; text-transform:uppercase;
-  font-size:19px; letter-spacing:.02em; line-height:1;
+.marca{
+  font-family:var(--display); font-size:17px; letter-spacing:-.02em;
+  text-transform:uppercase; text-decoration:none; line-height:1;
 }
-.topo__marca em{
-  display:block; font-family:Inter, sans-serif; font-style:normal;
-  font-size:9.5px; letter-spacing:.34em; color:var(--fumo);
-  margin-top:5px; text-transform:uppercase;
-}
-/* o poste em miniatura, na marca — as mesmas listras do herói */
-.topo__poste{
-  display:block; width:15px; height:34px; border-radius:8px;
-  overflow:hidden; clip-path:inset(0 round 8px); position:relative; flex:none;
-  box-shadow:inset 0 0 0 1px rgba(244,241,234,.3), 0 4px 12px -4px rgba(0,0,0,.9);
-}
-/* mesma conta do poste grande: aqui o passo é 64px, então a sobra em
-   cima precisa passar de 64px — e o elemento tem 34px de altura, o que
-   torna a porcentagem inútil */
-.topo__poste i{
-  position:absolute; inset:-72px -8px;
-  background:repeating-linear-gradient(120deg,
-    var(--rubi) 0 8px, var(--osso) 8px 16px, var(--anil) 16px 24px, var(--osso) 24px 32px);
-  animation:gira-poste 2.4s linear infinite;
-}
-@keyframes gira-poste{ from{ background-position:0 64px } to{ background-position:0 0 } }
-
-.topo__nav{ display:flex; gap:26px; font-size:14.5px; color:var(--fumo); }
-.topo__nav a{ text-decoration:none; padding:6px 0; position:relative; transition:color .2s; }
-.topo__nav a::after{
-  content:""; position:absolute; left:0; right:100%; bottom:0; height:2px; border-radius:2px;
-  background:linear-gradient(90deg, var(--latao), var(--rubi));
-  transition:right .28s;
-}
-.topo__nav a:hover{ color:var(--osso); }
-.topo__nav a:hover::after{ right:0; }
-
-/* ============================= HERÓI ============================= */
-
-.heroi{
-  width:var(--largura); margin:0 auto;
-  min-height:calc(100svh - 74px);
-  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:40px;
-  padding:40px 0 80px;
+.marca span{
+  display:block; font-family:var(--dado); font-size:10px;
+  letter-spacing:.24em; color:var(--cinza); margin-top:5px;
 }
 
-/* O poste tem filter:, o que faz dele um contexto de pintura próprio —
-   e, por ser posicionado, ele pinta DEPOIS do texto. No computador os
-   dois não se encostam e ninguém nota; no celular o poste fica logo
-   acima do título e o halo dele caía por cima das palavras. Estes dois
-   z-index resolvem de uma vez, em qualquer tela. */
-.heroi__texto{ position:relative; z-index:2; }
-.poste{ z-index:1; }
+/* ==========================================================================
+   4. ABERTURA
+   ========================================================================== */
 
-.heroi__linha{
-  margin:28px 0 0; max-width:46ch;
-  color:var(--fumo); font-size:clamp(16px,1.6vw,19px); font-weight:300;
+.hero{ padding-top:clamp(40px,6vw,80px); padding-bottom:clamp(70px,9vw,124px); }
+.hero__grade{
+  display:grid; grid-template-columns:1.15fr .85fr;
+  gap:clamp(30px,5vw,64px); align-items:center;
 }
-.heroi__acoes{ display:flex; flex-wrap:wrap; gap:14px; margin-top:38px; }
+.hero__linha{
+  margin-top:22px; max-width:30ch; font-size:clamp(17px,1.5vw,19.5px); color:var(--cinza);
+}
+.hero .botoes{ margin-top:34px; }
+.hero .foto{ aspect-ratio:4/5; }
 
-.marcas{
-  display:flex; flex-wrap:wrap; gap:14px; margin:52px 0 0;
-  padding-top:26px; border-top:1px solid var(--borda);
+.fatos{
+  display:flex; flex-wrap:wrap; gap:0 26px;
+  margin-top:40px; padding-top:20px; border-top:1px solid var(--linha);
 }
-.marcas > div{ padding-right:26px; }
-.marcas dt{ font-size:14.5px; font-weight:500; display:flex; align-items:center; gap:7px; }
-.marcas dd{ margin:3px 0 0; font-size:13.5px; color:var(--fumo); font-weight:300; }
-
-/* ------------------------------ O POSTE ------------------------------
-   Não é imagem nem canvas: é uma faixa listrada correndo dentro de um
-   cilindro de vidro. Por isso gira liso em qualquer aparelho, pesa zero
-   byte e continua nítido em tela de retina.
-   ------------------------------------------------------------------- */
-
-.poste{
-  position:relative; justify-self:end;
-  width:clamp(96px, 12vw, 158px);
-  height:min(68vh, 560px);
-  display:flex; flex-direction:column; align-items:center;
-  filter:drop-shadow(0 40px 60px rgba(0,0,0,.75));
+.fatos li{
+  font-family:var(--dado); font-size:12.5px; letter-spacing:.06em; text-transform:uppercase;
 }
-.poste__halo{
-  position:absolute; inset:-20% -72%; z-index:-1; pointer-events:none;
-  background:
-    radial-gradient(46% 38% at 50% 24%, rgba(216,52,47,.55), transparent 70%),
-    radial-gradient(46% 38% at 50% 72%, rgba(46,91,212,.45), transparent 70%);
-  filter:blur(46px);
-}
-.poste__tampa{
-  width:112%; height:clamp(20px,2.4vw,30px); flex:none;
-  border-radius:10px;
-  background:linear-gradient(90deg,#3F4551 0%, #C9D0DA 26%, #F2F5F9 40%, #8E97A5 62%, #454B57 100%);
-  box-shadow:0 2px 0 rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.7);
-}
-.poste__tampa--cima{ border-radius:14px 14px 8px 8px; }
-.poste__tampa--baixo{ border-radius:8px 8px 14px 14px; }
-.poste__pe{
-  width:52%; height:14px; flex:none; margin-top:4px; border-radius:0 0 8px 8px;
-  background:linear-gradient(90deg,#2B3038,#9AA3B0 42%,#3A404A);
-  opacity:.9;
+.fatos li + li{ position:relative; padding-left:26px; }
+.fatos li + li::before{
+  content:""; position:absolute; left:0; top:50%; width:6px; height:6px;
+  margin-top:-3px; border-radius:50%; background:var(--latao);
 }
 
-.poste__vidro{
-  position:relative; flex:1 1 auto; width:100%;
-  border-radius:6px; overflow:hidden;
-  /* O clip-path é o que realmente segura a fita dentro do cilindro. O
-     "overflow:hidden" com canto arredondado NÃO corta filho animado no
-     Safari do iPhone — a listra vazava por cima do título inteiro. O
-     clip-path corta em todo navegador, e o overflow acima fica como
-     reserva para quem não tiver clip-path. */
-  clip-path:inset(0 round 6px);
-  box-shadow:inset 0 0 0 1.5px rgba(244,241,234,.16);
+/* ----- o corte -----------------------------------------------------------
+   A seção de baixo entra com a borda de cima na diagonal, e uma tesoura
+   percorre essa diagonal conforme a página desce. É o único movimento
+   grande do site; todo o resto é discreto de propósito.
+   A tesoura anda por translate3d, que a placa de vídeo resolve sozinha.
+   Na versão anterior o movimento era por background-position, que obriga
+   o navegador a repintar tudo a cada quadro — daí a travada no celular. */
+/* A emenda é uma caixa da altura exata do corte. O triângulo que a
+   diagonal recorta cabe dentro dela, e a margem negativa puxa a seção
+   seguinte para o lugar. Assim o JS mede a geometria da própria caixa em
+   vez de repetir a conta do clamp. */
+.emenda{
+  position:relative; z-index:3; pointer-events:none;
+  height:var(--corte); margin-bottom:calc(var(--corte) * -1);
 }
-/* A SOBRA TEM QUE SER EM PIXEL, NÃO EM PORCENTAGEM.
-   A fita é um padrão ladrilhado: na emenda entre um ladrilho e o
-   seguinte o desenho recomeça, e essa emenda fica em "y = background-
-   position" — ou seja, ela varre de 192px até 0 contando da borda de
-   cima DESTE elemento. Se a sobra em cima for menor que 192px, a
-   emenda entra no vidro e a listra parece quebrada.
-   Com porcentagem a sobra encolhia junto com o poste, e no celular
-   (300px de altura) sobravam 90px para uma emenda de 192px. */
-.poste__fita{
-  position:absolute;
-  inset:calc(-1 * var(--listra-passo-y) - 16px) -20px;
-  background:repeating-linear-gradient(120deg,
-    var(--rubi) 0 24px,
-    var(--osso) 24px 48px,
-    var(--anil) 48px 72px,
-    var(--osso) 72px 96px);
-  animation:gira-fita 3.4s linear infinite;
+.tesoura{
+  position:absolute; left:0; top:0; opacity:0;
+  width:clamp(36px,4.2vw,54px); height:auto; color:var(--carvao);
+  transform:translate3d(var(--x,0px), var(--y,0px), 0) rotate(var(--giro,0deg));
+  will-change:transform;
 }
-/* andar 192px na vertical devolve o desenho ao ponto de partida: é o
-   período de 96px dividido pelo cosseno de 60°. Sem isso a listra dá um
-   pulo a cada volta. */
-@keyframes gira-fita{ from{ background-position:0 var(--listra-passo-y) } to{ background-position:0 0 } }
+.tesoura__lamina{ transform-origin:26px 24px; }
+.js .cortando .tesoura__lamina--a{ animation:abre .46s ease-in-out infinite alternate; }
+.js .cortando .tesoura__lamina--b{ animation:fecha .46s ease-in-out infinite alternate; }
+@keyframes abre{ to{ transform:rotate(-10deg) } }
+@keyframes fecha{ to{ transform:rotate(10deg) } }
 
-/* A curvatura do cilindro. São duas camadas porque uma só não engana:
-   a primeira escurece as beiradas, a segunda devolve o estouro de luz
-   na faixa onde o vidro reflete a lâmpada. */
-.poste__volume{
-  position:absolute; inset:0;
-  background:linear-gradient(90deg,
-    rgba(0,0,0,.92) 0%,  rgba(0,0,0,.62) 8%,
-    rgba(0,0,0,.20) 20%, rgba(255,255,255,.16) 31%,
-    rgba(255,255,255,.30) 37%, rgba(255,255,255,.05) 46%,
-    rgba(0,0,0,.22) 62%, rgba(0,0,0,.58) 84%, rgba(0,0,0,.94) 100%);
+.profissional{
+  clip-path:polygon(0 var(--corte), 100% 0, 100% 100%, 0 100%);
+  padding-top:calc(var(--secao) + var(--corte));
 }
-.poste__brilho{
-  position:absolute; top:0; bottom:0; left:26%; width:11%;
-  background:linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent);
-  filter:blur(4px); opacity:.7;
+/* o mesmo gesto, espelhado, quando a página vira para o escuro */
+.trabalhos{
+  clip-path:polygon(0 0, 100% var(--corte), 100% 100%, 0 100%);
+  padding-top:calc(var(--secao) + var(--corte));
+  margin-top:calc(var(--corte) * -1);
 }
 
-/* ====================== LISTRA ENTRE AS SEÇÕES ======================
-   A mesma fita do poste, deitada. É ela que costura a página: cada
-   seção começa depois de uma volta do poste. */
-.listra{
-  height:12px; margin:0; border-block:1px solid rgba(0,0,0,.6);
-  background:repeating-linear-gradient(120deg,
-    var(--rubi) 0 24px, var(--osso) 24px 48px, var(--anil) 48px 72px, var(--osso) 72px 96px);
-  box-shadow:inset 0 6px 12px -6px rgba(0,0,0,.85), inset 0 -6px 12px -6px rgba(0,0,0,.85);
-  animation:corre-listra 4s linear infinite;
-  opacity:.92;
+/* ==========================================================================
+   5. O PROFISSIONAL
+   ========================================================================== */
+
+.duas{
+  display:grid; grid-template-columns:.85fr 1.15fr;
+  gap:clamp(28px,5vw,66px); align-items:center;
 }
-.listra--invertida{ animation-direction:reverse; }
-@keyframes corre-listra{ from{ background-position:0 0 } to{ background-position:var(--listra-passo-x) 0 } }
+.duas .foto{ aspect-ratio:4/5; }
+.duas h2{ margin-bottom:20px; }
+.duas p{ max-width:42ch; color:var(--cinza); }
+.duas p + p{ margin-top:14px; }
 
-/* ============================== BLOCOS ============================== */
-
-.bloco{ width:var(--largura); margin:0 auto; padding:clamp(70px,9vw,130px) 0; }
-.bloco__cabeca{ max-width:820px; margin-bottom:clamp(40px,5vw,66px); }
-
-/* ============================= CORTES ============================= */
-
-/* 300px de mínimo, e não 260, para a vitrine fechar em três colunas na
-   tela grande: com quatro, as duas últimas cabeças ficavam sozinhas
-   numa fileira vazia. */
-.cortes{
-  list-style:none; margin:0; padding:0;
-  display:grid; grid-template-columns:repeat(auto-fit, minmax(300px,1fr)); gap:22px;
+.marcas{ display:flex; flex-wrap:wrap; gap:10px; margin-top:28px; }
+.marcas li{
+  font-family:var(--dado); font-size:12px; letter-spacing:.06em; text-transform:uppercase;
+  padding:8px 15px; border:1px solid var(--linha); border-radius:999px;
 }
+
+/* ==========================================================================
+   6. A BARBEARIA
+   ========================================================================== */
+
+.galeria{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:14px;
+  margin-bottom:clamp(30px,4vw,50px);
+}
+.galeria .foto{ aspect-ratio:3/4; }
+
+.local{ display:grid; grid-template-columns:.8fr 1.2fr; gap:clamp(26px,4vw,54px); align-items:start; }
+.local dl{ margin:0; }
+.local dt{
+  font-family:var(--dado); font-size:11.5px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--cinza);
+}
+.local dd{ margin:8px 0 26px; font-size:16.5px; line-height:1.55; }
+.local dd:last-child{ margin-bottom:0; }
+.local dd a{ text-decoration:none; border-bottom:1.5px solid var(--latao); }
+.local dd a:hover{ border-bottom-color:var(--carvao); }
+.mapa{
+  border:0; width:100%; aspect-ratio:16/11; border-radius:var(--raio);
+  filter:grayscale(1) contrast(.94); transition:filter .3s;
+}
+.mapa:hover{ filter:none; }
+
+/* ==========================================================================
+   7. CORTES E AVALIAÇÕES
+   ========================================================================== */
+
+.cortes{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
 .corte{
-  display:flex; flex-direction:column;
-  border:1px solid var(--borda); border-radius:var(--raio);
-  background:var(--vidro);
-  overflow:hidden;
-  transition:transform .3s, border-color .3s, box-shadow .3s;
+  border-radius:var(--raio); background:#1E2024; overflow:hidden;
+  transition:background .22s;
 }
-.corte:hover{
-  transform:translateY(-6px);
-  border-color:rgba(231,169,59,.42);
-  box-shadow:0 26px 50px -24px rgba(0,0,0,.9), 0 0 0 1px rgba(231,169,59,.14);
-}
-.corte__arte{
-  display:block; width:100%; height:230px;
-  background:
-    radial-gradient(70% 60% at 50% 108%, rgba(231,169,59,.26), transparent 70%),
-    linear-gradient(180deg, rgba(46,91,212,.14), rgba(216,52,47,.10));
-  border-bottom:1px solid var(--borda);
-}
-.corte__arte path[fill^="url"]{ transition:transform .4s; transform-origin:50% 60%; }
-.corte:hover .corte__arte path[fill^="url"]{ transform:scale(1.03); }
-.corte__texto{ display:flex; flex-direction:column; flex:1; padding:22px 24px 26px; }
-.corte__texto h3{
-  font-family:Anton, sans-serif; text-transform:uppercase;
-  font-size:22px; letter-spacing:.01em;
-}
-.corte__texto p{ margin:10px 0 auto; font-size:14.8px; font-weight:300; color:var(--fumo); }
-/* a etiqueta de tempo desce sozinha para o pé do cartão: assim as seis
-   ficam alinhadas mesmo com textos de tamanhos diferentes */
-.corte__tempo{
-  align-self:flex-start; margin-top:18px; padding:6px 13px; border-radius:999px;
-  font-size:12.5px; color:var(--latao);
-  background:rgba(231,169,59,.10); border:1px solid rgba(231,169,59,.24);
-}
-.cortes__rodape{
-  margin:34px 0 0; text-align:center; color:var(--fumo);
-  font-size:15.5px; font-weight:300; font-style:italic;
-}
+.corte:hover{ background:#25272C; }
+.corte svg{ display:block; width:100%; height:auto; }
+.corte h3{ padding:0 20px 22px; font-size:16px; letter-spacing:0; }
 
-/* ============================ SERVIÇOS ============================ */
+.notas{
+  display:grid; grid-template-columns:1fr 1fr; gap:clamp(22px,3vw,40px);
+  margin-top:clamp(42px,5vw,66px); padding-top:clamp(34px,4vw,48px);
+  border-top:1px solid #2C2E33;
+}
+.nota p{ font-size:clamp(18px,1.9vw,23px); line-height:1.42; }
+.nota footer{
+  margin-top:15px; font-family:var(--dado); font-size:12px;
+  letter-spacing:.06em; text-transform:uppercase; color:var(--latao);
+}
+.estrelas{ display:block; margin-bottom:15px; color:var(--latao); letter-spacing:.24em; font-size:13px; }
 
-.tabela{
-  list-style:none; margin:0; padding:0;
-  display:grid; grid-template-columns:repeat(auto-fit, minmax(300px,1fr)); gap:18px;
-}
-.servico{
-  position:relative; padding:26px 26px 28px;
-  border:1px solid var(--borda); border-radius:var(--raio); background:var(--vidro);
-  transition:transform .28s, border-color .28s, background .28s;
-}
-.servico:hover{ transform:translateY(-4px); border-color:rgba(244,241,234,.24); }
-.servico__topo{ display:flex; align-items:baseline; gap:14px; }
-.servico__topo h3{
-  font-family:Anton, sans-serif; text-transform:uppercase; font-size:20px; flex:1;
-}
-.servico__preco{
-  font-family:"DM Serif Display", Georgia, serif; font-size:27px; white-space:nowrap;
-  background:linear-gradient(120deg, var(--latao), #E2593A);
-  -webkit-background-clip:text; background-clip:text; color:transparent;
-}
-.servico p{ margin:12px 0 0; font-size:14.6px; font-weight:300; color:var(--fumo); }
-/* sem caixa alta aqui de propósito: "1h15" vira "1H15" e fica feio */
-.servico__tempo{
-  display:inline-block; margin-top:16px; font-size:12.5px; color:var(--fumo);
-  letter-spacing:.1em;
-}
-.servico--destaque{
-  border-color:rgba(231,169,59,.4);
-  background:linear-gradient(160deg, rgba(231,169,59,.13), rgba(216,52,47,.06));
-  box-shadow:0 0 0 1px rgba(231,169,59,.10), 0 24px 50px -28px rgba(216,52,47,.7);
-}
-.servico__selo{
-  position:absolute; top:-11px; right:20px;
-  padding:5px 13px; border-radius:999px;
-  font-size:11px; font-weight:600; letter-spacing:.12em; text-transform:uppercase;
-  color:#1A0D08; background:linear-gradient(120deg, var(--latao), #E8703F);
-  box-shadow:0 6px 16px -6px rgba(216,52,47,.8);
-}
-.tabela__nota{
-  margin:28px 0 0; font-size:14.5px; font-weight:300; color:var(--fumo); text-align:center;
-}
+/* ==========================================================================
+   8. AGENDAR E RODAPÉ
+   ========================================================================== */
 
-/* ============================ NA CADEIRA ============================ */
+.chamada{ text-align:center; padding-block:clamp(78px,11vw,140px); }
+.chamada h2{ max-width:15ch; margin-inline:auto; }
+.chamada .botoes{ justify-content:center; margin-top:36px; }
+.redes{ display:flex; justify-content:center; gap:24px; margin-top:40px; }
+.redes a{
+  font-family:var(--dado); font-size:12.5px; letter-spacing:.1em; text-transform:uppercase;
+  text-decoration:none; color:var(--cinza); border-bottom:1px solid var(--linha);
+  padding-bottom:4px; transition:color .18s, border-color .18s;
+}
+.redes a:hover{ color:var(--carvao); border-bottom-color:var(--carvao); }
 
-.etapas{
-  list-style:none; margin:0; padding:0;
-  display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:20px;
-  counter-reset:etapa;
+.rodape{ background:var(--carvao); color:var(--cal); padding-block:44px; }
+.rodape__linha{
+  display:flex; flex-wrap:wrap; gap:16px 40px; align-items:baseline; justify-content:space-between;
 }
-.etapa{
-  padding:30px 26px 30px;
-  border:1px solid var(--borda); border-radius:var(--raio); background:var(--vidro);
-  transition:border-color .3s, transform .3s;
-}
-.etapa:hover{ border-color:rgba(46,91,212,.45); transform:translateY(-4px); }
-.etapa__num{
-  font-family:"DM Serif Display", serif; font-size:14px; letter-spacing:.2em;
-  color:var(--anil); filter:brightness(1.6);
-}
-.etapa__arte{ margin:14px 0 20px; color:var(--latao); }
-.etapa__arte svg{ width:88px; height:88px; display:block; }
-.etapa h3{
-  font-family:Anton, sans-serif; text-transform:uppercase; font-size:19px; letter-spacing:.01em;
-}
-.etapa p{ margin:11px 0 0; font-size:14.6px; font-weight:300; color:var(--fumo); }
+.rodape p{ font-family:var(--dado); font-size:12.5px; letter-spacing:.05em; color:#A8A49C; }
+.rodape a{ color:var(--cal); text-decoration:none; border-bottom:1px solid #3A3C41; }
+.rodape a:hover{ border-bottom-color:var(--latao); }
 
-/* as ferramentas reagem ao mouse: a tesoura abre, a máquina vibra, a
-   navalha fecha um pouco. É o único enfeite da página que se mexe sem
-   o dedo pedir — e ele para junto com o resto se a pessoa preferir. */
-.fer__lamina{ transform-origin:60px 63px; transition:transform .35s cubic-bezier(.34,1.56,.64,1); }
-.etapa:hover .fer__lamina--a{ transform:rotate(-13deg); }
-.etapa:hover .fer__lamina--b{ transform:rotate(13deg); }
-.fer__pente{ transition:transform .12s; }
-.etapa:hover .fer__pente{ animation:vibra .12s linear infinite; }
-@keyframes vibra{ 0%,100%{ transform:translateX(-1.4px) } 50%{ transform:translateX(1.4px) } }
-.fer__abre{ transform-origin:26px 78px; transition:transform .4s ease; }
-.etapa:hover .fer__abre{ transform:rotate(-14deg); }
-.fer__vapor{ transition:opacity .4s, transform .4s; }
-.etapa:hover .fer__vapor{ opacity:.9; transform:translateY(-5px); }
-.fer__reflexo{ transition:transform .5s; transform-origin:60px 50px; }
-.etapa:hover .fer__reflexo{ transform:rotate(150deg); }
+/* ==========================================================================
+   9. TELAS ESTREITAS E MOVIMENTO REDUZIDO
+   ========================================================================== */
 
-/* ============================= ESTÚDIO ============================= */
-
-.estudio{ display:grid; grid-template-columns:1.05fr .95fr; gap:clamp(30px,5vw,64px); align-items:center; }
-.estudio__texto .pilula{ margin-top:30px; }
-.depoimentos{ list-style:none; margin:0; padding:0; display:grid; gap:18px; }
-.depoimento{
-  position:relative; padding:28px 30px;
-  border:1px solid var(--borda); border-radius:var(--raio); background:var(--vidro);
-}
-/* a aspa gigante atrás do depoimento, meio apagada */
-.depoimento::before{
-  content:"\201C"; position:absolute; top:-18px; right:22px;
-  font-family:"DM Serif Display", serif; font-size:110px; line-height:1;
-  color:rgba(231,169,59,.14);
-}
-.depoimento blockquote{ margin:12px 0 0; }
-.depoimento blockquote p{
-  margin:0; font-family:"DM Serif Display", Georgia, serif; font-style:italic;
-  font-size:21px; line-height:1.4;
-}
-.depoimento cite{ display:block; margin-top:16px; font-style:normal; font-size:13.5px; }
-.depoimento cite span{ color:var(--fumo); font-weight:300; }
-
-/* ============================= AGENDAR ============================= */
-
-.agendar{ width:var(--largura); margin:0 auto clamp(70px,9vw,120px); }
-.agendar__cartao{
-  position:relative; overflow:hidden;
-  padding:clamp(40px,6vw,74px);
-  border:1px solid rgba(231,169,59,.26); border-radius:34px;
-  background:
-    radial-gradient(80% 120% at 88% 0%, rgba(216,52,47,.22), transparent 62%),
-    radial-gradient(70% 110% at 4% 100%, rgba(46,91,212,.22), transparent 62%),
-    linear-gradient(160deg, rgba(244,241,234,.07), rgba(244,241,234,.02));
-  box-shadow:0 40px 90px -50px rgba(0,0,0,1);
-}
-/* uma listra do poste correndo no topo do cartão, para ele não virar
-   só mais uma caixa de vidro */
-.agendar__cartao::before{
-  content:""; position:absolute; top:0; left:0; right:0; height:6px;
-  background:repeating-linear-gradient(120deg,
-    var(--rubi) 0 24px, var(--osso) 24px 48px, var(--anil) 48px 72px, var(--osso) 72px 96px);
-  animation:corre-listra 4s linear infinite;
-}
-.agendar__acoes{ display:flex; flex-wrap:wrap; gap:14px; margin-top:36px; }
-.agendar__dados{
-  display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:26px;
-  margin:48px 0 0; padding-top:34px; border-top:1px solid var(--borda);
-}
-.agendar__dados dt{
-  font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--latao);
-}
-.agendar__dados dd{ margin:10px 0 0; font-size:15px; font-weight:300; line-height:1.6; }
-.agendar__dados a{ color:inherit; text-decoration:none; border-bottom:1px solid rgba(231,169,59,.4); }
-.agendar__dados a:hover{ border-bottom-color:var(--latao); }
-
-/* ============================== RODAPÉ ============================== */
-
-.rodape{
-  width:var(--largura); margin:0 auto; padding:44px 0 60px;
-  border-top:1px solid var(--borda);
-}
-.rodape__linha{ display:flex; flex-wrap:wrap; gap:26px; justify-content:space-between; align-items:center; }
-.rodape__contato{ margin:0; font-size:14px; font-weight:300; color:var(--fumo); line-height:1.7; text-align:right; }
-.rodape__contato a{ color:var(--osso); text-decoration:none; border-bottom:1px solid rgba(231,169,59,.4); }
-.rodape__credito{ margin:30px 0 0; font-size:12.5px; color:var(--fumo); font-weight:300; }
-.rodape__credito a{ color:var(--latao); text-decoration:none; }
-
-/* ============================ APARECIMENTO ============================
-   Só entra em cena se o main.js chegar. Sem JS a marca no <html> cai
-   sozinha e todo mundo já nasce visível. */
-.js-movimento .reveal{ opacity:0; transform:translateY(26px); }
-.reveal{ transition:opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
-.reveal.veio{ opacity:1; transform:none; }
-
-/* ============================== TELAS ============================== */
-
-@media (max-width:900px){
-  .heroi{ grid-template-columns:1fr; padding-top:20px; gap:10px; min-height:auto; }
-  .poste{
-    justify-self:center; order:-1;
-    width:clamp(74px,20vw,110px); height:min(38vh,300px); margin-bottom:26px;
-  }
-  /* no celular o poste fica em cima do título: um halo de -72% de
-     largura passaria por cima do texto inteiro */
-  .poste__halo{ inset:-8% -34%; filter:blur(34px); opacity:.75; }
-  .estudio{ grid-template-columns:1fr; }
-  .topo__nav{ display:none; }
-  .rodape__contato{ text-align:left; }
+@media (max-width:860px){
+  .hero__grade, .duas, .local{ grid-template-columns:1fr; }
+  .hero .foto, .duas .foto{ aspect-ratio:3/2; }
+  .duas .foto{ order:-1; }
+  .cortes, .galeria{ grid-template-columns:repeat(2,1fr); }
+  .galeria .foto:last-child{ grid-column:span 2; aspect-ratio:2; }
+  .notas{ grid-template-columns:1fr; }
 }
 
 @media (max-width:520px){
-  body{ font-size:16px; }
-  .marcas{ gap:18px; }
-  .marcas > div{ padding-right:0; }
-  .heroi__acoes .pilula, .agendar__acoes .pilula{ flex:1 1 100%; }
+  .corte h3{ padding:0 14px 16px; font-size:14px; }
+  .botoes .btn{ flex:1 1 100%; }
+  /* empilhados: quebrando a linha, a bolinha separadora ficava sozinha no
+     começo da linha de baixo */
+  .fatos{ flex-direction:column; gap:7px; }
+  .fatos li + li{ padding-left:0; }
+  .fatos li + li::before{ display:none; }
+  .redes{ flex-wrap:wrap; gap:16px 22px; }
+  .local dd{ font-size:16px; }
 }
 
-/* Quem pediu para o sistema parar de animar não vê nada girando — nem o
-   poste, que é justamente a peça que mais se mexe. */
 @media (prefers-reduced-motion:reduce){
   html{ scroll-behavior:auto; }
   *,*::before,*::after{
     animation-duration:.001ms !important; animation-iteration-count:1 !important;
     transition-duration:.001ms !important;
   }
-  .js-movimento .reveal{ opacity:1; transform:none; }
+  .aparece{ opacity:1; transform:none; }
+  .tesoura{ display:none; }
 }
