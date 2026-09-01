@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel do barbeiro | Tom Jones Barber Studio</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#08090B">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Archivo+Black&family=DM+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="folha folha--painel">
+
+  <header class="topo">
+    <h2 data-nome>Painel<span>velo reservas</span></h2>
+    <button class="voltar" type="button" data-sair hidden>sair</button>
+  </header>
+
+  <main>
+
+    <!-- ============================ a porta ============================
+         Uma senha, nada de usuário: quem abre esta tela é o dono da
+         barbearia, e ele não vai lembrar de dois campos. -->
+    <section data-porta hidden>
+      <h1>Entrar</h1>
+      <p class="recado recado--aviso">
+        Demonstração. O painel funciona, mas a agenda fica só neste navegador.
+        A senha aqui é <strong>demo</strong>.
+      </p>
+      <p class="recado" data-erro-entrar hidden></p>
+      <form data-form-entrar style="margin-top:24px">
+        <div class="campo campo--largo">
+          <label for="senha">Senha do painel</label>
+          <input id="senha" name="senha" type="password" autocomplete="current-password"
+                 maxlength="72" required autofocus>
+        </div>
+        <button class="btn btn--solido btn--largo" type="submit">Abrir a agenda</button>
+      </form>
+    </section>
+
+    <!-- =========================== a agenda =========================== -->
+    <section data-agenda hidden>
+
+      <!-- O número que ele abre o painel para ver fica antes da agenda,
+           não depois: é a primeira pergunta da cabeça do dono. -->
+      <div class="caixa-previsto">
+        <p class="pronto__rotulo">Previsto na semana</p>
+        <p class="previsto" data-previsto>—</p>
+        <p class="previsto__nota" data-contagem></p>
+      </div>
+
+      <div class="semana">
+        <button class="btn btn--miudo" type="button" data-anterior>← semana anterior</button>
+        <span class="semana__faixa" data-faixa></span>
+        <button class="btn btn--miudo" type="button" data-proxima>próxima semana →</button>
+      </div>
+
+      <p class="recado" data-erro hidden></p>
+
+      <div data-dias>
+        <p class="carregando">carregando a agenda</p>
+      </div>
+
+      <!-- ========================= fechar um pedaço =========================
+           Bloquear é o que o barbeiro faz quando vai ao dentista. Fica
+           depois da agenda porque é o que ele usa menos. -->
+      <section class="passo" style="margin-top:40px">
+        <h3>Fechar um pedaço do dia</h3>
+
+        <form data-form-bloquear>
+          <div class="campos campos--bloqueio">
+            <div class="campo">
+              <label for="b-data">Dia</label>
+              <input id="b-data" name="data" type="date" required>
+            </div>
+            <div class="campo">
+              <label for="b-inicio">Das</label>
+              <input id="b-inicio" name="inicio" type="time" step="900" required>
+            </div>
+            <div class="campo">
+              <label for="b-fim">Até</label>
+              <input id="b-fim" name="fim" type="time" step="900" required>
+            </div>
+            <div class="campo campo--largo">
+              <label for="b-motivo">Motivo <span class="campo__opcional">(só você vê)</span></label>
+              <input id="b-motivo" name="motivo" type="text" maxlength="60"
+                     placeholder="almoço, dentista, folga">
+            </div>
+          </div>
+
+          <p class="recado" data-erro-bloquear hidden></p>
+
+          <!-- O aviso de conflito não é um alerta que some: é uma lista de
+               nomes com um botão embaixo. Bloquear por cima de cliente
+               marcado apaga o cliente sem avisar ninguém, então quem
+               decide é o barbeiro, com os nomes na frente. -->
+          <div class="conflito" data-conflito hidden>
+            <p class="conflito__titulo">Tem cliente marcado nesse intervalo</p>
+            <ul data-conflito-lista></ul>
+            <p class="conflito__nota">
+              Bloquear mesmo assim não avisa ninguém. Ligue para eles antes.
+            </p>
+            <button class="btn btn--perigo" type="button" data-mesmo-assim>
+              Bloquear mesmo assim
+            </button>
+          </div>
+
+          <button class="btn btn--largo" type="submit" data-bloquear>Fechar esse horário</button>
+        </form>
+      </section>
+
+    </section>
+  </main>
+
+  <div class="rodape">
+    <span data-rodape></span>
+    <a data-ver-site href="../">ver a página do cliente</a>
+  </div>
+</div>
+
+<script src="demo.js"></script>
+<script src="painel.js"></script>
+</body>
+</html>

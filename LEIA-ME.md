@@ -53,6 +53,32 @@ O `main.js` descobre sozinho para onde mandar quem clica em "Agendar":
 
 ---
 
+## A prévia da agenda e do painel
+
+A pasta `reservas/` é uma cópia estática do sistema de agenda, para o cliente
+clicar antes de comprar. São duas telas:
+
+| Página | O que é |
+|---|---|
+| `reservas/` | a agenda do cliente: escolher serviço, dia, hora e marcar |
+| `reservas/painel.html` | o painel do barbeiro. **A senha aqui é `demo`** |
+
+As duas conversam entre si: um horário que o barbeiro fecha no painel some da
+agenda do cliente, e uma reserva feita na agenda aparece no painel. É esse
+vaivém que faz a prévia valer como demonstração.
+
+O que ela **não** faz, e por isso não substitui a instalação: tudo fica
+guardado só no navegador de quem está olhando. Some ao limpar o histórico,
+ninguém mais enxerga, e o Tom não recebe nada. Quem responde no lugar do
+servidor é o `reservas/demo.js` — na Hostinger esse arquivo simplesmente não é
+carregado.
+
+A senha `demo` está escrita na própria tela de entrar, de propósito: essa cópia
+existe para mostrar o painel, não para guardar segredo. A senha de verdade é
+outra, mora como hash no JSON da barbearia e nunca passa por aqui.
+
+---
+
 ## Como trocar as fotos
 
 Cada foto é uma `<figure class="chapa">` com um desenho dentro. Para trocar,

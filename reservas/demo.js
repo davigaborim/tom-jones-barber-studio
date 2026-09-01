@@ -93,6 +93,27 @@
     try { localStorage.setItem(CHAVE, JSON.stringify(lista)); } catch (_) {}
   };
 
+  /* O painel do barbeiro tem duas coisas próprias: os bloqueios que ele
+     cria e o estado que ele carimba em cada reserva ("veio", "faltou").
+     Nenhuma das duas existe na agenda de brinquedo do cliente, então
+     moram em gavetas separadas do mesmo navegador. */
+  const CHAVE_BLOQ = CHAVE + "-bloqueios";
+  const CHAVE_ESTADO = CHAVE + "-estados";
+
+  const leGaveta = (chave, vazio) => {
+    try { return JSON.parse(localStorage.getItem(chave) || vazio); }
+    catch (_) { return JSON.parse(vazio); }
+  };
+  const guardaGaveta = (chave, valor) => {
+    try { localStorage.setItem(chave, JSON.stringify(valor)); } catch (_) {}
+  };
+
+  const CHAVE_SESSAO = CHAVE + "-painel";
+
+  const bloqueios = () => leGaveta(CHAVE_BLOQ, "[]");
+  const estados = () => leGaveta(CHAVE_ESTADO, "{}");
+  const entrou = () => leGaveta(CHAVE_SESSAO, "false") === true;
+
   // sorteio preso à data: mesma data, mesma agenda, sempre
   function embaralhado(semente) {
     let x = 0;
@@ -100,7 +121,11 @@
     return () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; };
   }
 
-  function ocupadosDoDia(data) {
+  /* Os horários "já vendidos" do dia. Ficam numa função à parte porque o
+     painel do barbeiro precisa dos mesmos blocos para dar nome a eles: se
+     cada tela sorteasse o seu, o cliente veria um dia cheio e o barbeiro
+     veria outro. */
+  function presosSorteados(data) {
     const presos = [];
     const faixas = CFG.expediente[String(diaDaSemana(data))] || [];
     if (!faixas.length) return presos;
@@ -115,10 +140,77 @@
         if (sorteia() < 0.4) presos.push({ de: t, ate: t + 45 });
       }
     }
+    return presos;
+  }
+
+  function ocupadosDoDia(data) {
+    const presos = presosSorteados(data).slice();
     for (const r of minhasReservas()) {
       if (r.data === data) presos.push({ de: paraMin(r.inicio), ate: paraMin(r.fim) });
     }
+    // o que o barbeiro fechou no painel some da tela do cliente: é o
+    // vaivém que faz a prévia valer como demonstração
+    for (const b of bloqueios()) {
+      if (b.data === data) presos.push({ de: paraMin(b.inicio), ate: paraMin(b.fim) });
+    }
     return presos;
+  }
+
+  /* -------------------- a agenda vista pelo barbeiro --------------------
+     Os mesmos blocos que ocupam a tela do cliente, agora com nome e
+     serviço. Os nomes saem de um segundo sorteio, preso à data mas com
+     semente própria: mexer nele não pode mudar QUAIS horários estão
+     vendidos, só quem os comprou. */
+
+  const NOMES = [
+    "Rafael Prado", "Diego Nantes", "Lucas Arruda", "Bruno Vilela",
+    "Thiago Rocha", "Marcelo Assis", "Vinícius Paiva", "Gustavo Leite",
+    "André Bezerra", "Felipe Corrêa", "Caio Menezes", "Rodrigo Vasques",
+    "Otávio Nunes", "Henrique Salles", "Murilo Campos", "Pedro Ivo"
+  ];
+
+  function agendaDoDia(data, carimbos) {
+    const sorteia = embaralhado(data + ":quem");
+
+    /* Só serviços que cabem no bloco. Os blocos vendidos têm 45 minutos;
+       sorteando o combo de 1h15 entre eles, a reserva das 14:15 terminava
+       às 15:30 por cima da das 15:00 — e o barbeiro abria a demonstração
+       e via a agenda dele com dois clientes na mesma cadeira. */
+    const cabem = CFG.servicos.filter((s) => s.minutos <= 45);
+
+    const lista = presosSorteados(data).map((p) => {
+      const nome = NOMES[Math.floor(sorteia() * NOMES.length)];
+      const servico = cabem[Math.floor(sorteia() * cabem.length)];
+      // o código precisa ser o mesmo em toda visita: é ele que amarra o
+      // carimbo de "veio" ou "faltou" à reserva certa
+      const codigo = "D" + data.slice(5).replace("-", "") + paraHora(p.de).replace(":", "");
+      const fone = "679" + String(90000000 + Math.floor(sorteia() * 9999999)).slice(0, 8);
+      return {
+        codigo,
+        data,
+        inicio: paraHora(p.de),
+        fim: paraHora(p.de + servico.minutos),
+        servico: servico.id,
+        servicoNome: servico.nome,
+        preco: servico.preco,
+        nome,
+        telefone: fone,
+        obs: "",
+        estado: carimbos[codigo] || "marcada"
+      };
+    });
+
+    // e o que a própria pessoa marcou passeando pela prévia
+    for (const r of minhasReservas()) {
+      if (r.data !== data) continue;
+      lista.push({
+        codigo: r.codigo, data: r.data, inicio: r.inicio, fim: r.fim,
+        servico: "", servicoNome: r.servico, preco: r.preco,
+        nome: r.nome || "Você, na prévia", telefone: r.telefone, obs: "",
+        estado: carimbos[r.codigo] || "marcada"
+      });
+    }
+    return lista;
   }
 
   function livres(servico, data) {
@@ -205,6 +297,103 @@
       if (!achou) throw new Error("Não achei uma reserva ativa com esse código e telefone.");
       guarda(lista.filter((r) => r !== achou));
       return { ok: true };
+    }
+
+    /* ===================== o painel do barbeiro =====================
+       Mesmas rotas do servidor de verdade, respondidas aqui. A senha é
+       "demo" e está escrita na tela: esta cópia serve para o barbeiro
+       ver o painel antes de comprar, não para guardar segredo. */
+
+    if (rota === "sessao") {
+      return { autenticado: entrou(), barbearia: CFG.nome };
+    }
+
+    if (rota === "entrar") {
+      if (String(corpo.senha || "").trim().toLowerCase() !== "demo") {
+        throw new Error("Senha incorreta. Nesta demonstração é: demo");
+      }
+      guardaGaveta(CHAVE_SESSAO, true);
+      return { ok: true };
+    }
+
+    if (rota === "sair") {
+      guardaGaveta(CHAVE_SESSAO, false);
+      return { ok: true };
+    }
+
+    if (["agenda", "bloquear", "liberar", "estado"].includes(rota) && !entrou()) {
+      const e = new Error("Entre com a senha do painel.");
+      e.status = 401;
+      throw e;
+    }
+
+    if (rota === "agenda") {
+      const agora = agoraNo(CFG.fuso);
+      const de = busca.get("de") || agora.data;
+      const quantos = Math.min(Number(busca.get("dias")) || 7, 60);
+      const carimbos = estados();
+      const dias = [];
+
+      for (let i = 0; i < quantos; i++) {
+        const data = somaDias(de, i);
+        const reservas = agendaDoDia(data, carimbos)
+          .filter((r) => r.estado !== "cancelada")
+          .sort((a, b) => a.inicio.localeCompare(b.inicio));
+
+        dias.push({
+          data,
+          porExtenso: porExtenso(data),
+          expediente: CFG.expediente[String(diaDaSemana(data))] || [],
+          reservas,
+          bloqueios: bloqueios().filter((b) => b.data === data)
+        });
+      }
+
+      const previsto = dias.reduce((soma, d) =>
+        soma + d.reservas.reduce((s, r) => s + (r.preco || 0), 0), 0);
+
+      return { de, agora, dias, previsto };
+    }
+
+    if (rota === "bloquear") {
+      const de = paraMin(corpo.inicio), ate = paraMin(corpo.fim);
+      if (!(ate > de)) throw new Error("Horário inválido.");
+
+      const batendo = agendaDoDia(corpo.data, estados()).filter(
+        (r) => r.estado === "marcada" && de < paraMin(r.fim) && paraMin(r.inicio) < ate
+      );
+      if (batendo.length && !corpo.mesmoAssim) {
+        const e = new Error("Tem cliente marcado nesse intervalo.");
+        e.status = 409;
+        e.corpo = {
+          erro: e.message,
+          conflito: batendo.map((r) => ({
+            codigo: r.codigo, nome: r.nome, inicio: r.inicio, telefone: r.telefone
+          }))
+        };
+        throw e;
+      }
+
+      guardaGaveta(CHAVE_BLOQ, bloqueios().concat({
+        id: codigoNovo(),
+        data: corpo.data,
+        inicio: paraHora(de),
+        fim: paraHora(ate),
+        motivo: String(corpo.motivo || "").slice(0, 60) || "indisponível"
+      }));
+      return { ok: true };
+    }
+
+    if (rota === "liberar") {
+      guardaGaveta(CHAVE_BLOQ, bloqueios().filter((b) => b.id !== corpo.id));
+      return { ok: true };
+    }
+
+    if (rota === "estado") {
+      const carimbos = estados();
+      carimbos[corpo.codigo] = corpo.estado;
+      guardaGaveta(CHAVE_ESTADO, carimbos);
+      return { ok: true, codigo: corpo.codigo, estado: corpo.estado };
     }
 
     throw new Error("Essa parte só funciona com o servidor instalado.");

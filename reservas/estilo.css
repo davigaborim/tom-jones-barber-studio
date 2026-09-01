@@ -77,10 +77,15 @@ p{ margin:0; }
   display:block; font-family:var(--dado); font-size:9.5px;
   letter-spacing:.22em; color:var(--latao); margin-top:6px; text-transform:uppercase;
 }
+/* serve para o <a> "voltar ao site" e para o <button> "sair" do painel: o
+   reset de botão é o que impede o segundo de aparecer com a caixa cinza
+   do navegador no meio do breu */
 .voltar{ font-family:var(--dado); font-size:12px; letter-spacing:.08em;
          text-transform:uppercase; color:var(--areia); text-decoration:none;
-         white-space:nowrap; flex:none; border-bottom:1px solid var(--linha);
-         padding-bottom:4px; transition:color .18s, border-color .18s; }
+         white-space:nowrap; flex:none; border:0; border-bottom:1px solid var(--linha);
+         background:none; padding:0 0 4px; cursor:pointer;
+         transition:color .18s, border-color .18s; }
+.voltar[hidden]{ display:none; }
 .voltar:hover{ color:var(--cal); border-bottom-color:var(--latao); }
 
 /* ----------------------------- passos -----------------------------
@@ -265,6 +270,11 @@ p{ margin:0; }
 }
 .recado[hidden]{ display:none; }
 .recado--bom{ border-color:rgba(61,214,140,.5); color:#8CE9BC; background:rgba(61,214,140,.1); }
+
+/* só na prévia do GitHub Pages: o aviso de que a reserva não sai daqui */
+.recado--aviso{
+  border-color:rgba(46,78,140,.6); color:#A8C2F0; background:rgba(46,78,140,.14);
+}
 .vazio, .carregando{ font-size:15px; color:var(--areia); }
 
 /* --------------------------- confirmação --------------------------- */
@@ -318,7 +328,177 @@ p{ margin:0; }
   *{ transition-duration:.001ms !important; animation-duration:.001ms !important; }
 }
 
-/* só na prévia do GitHub Pages: o aviso de que a reserva não sai daqui */
-.recado--aviso{
-  border-color:rgba(46,78,140,.6); color:#A8C2F0; background:rgba(46,78,140,.14);
+/* ==========================================================================
+   O PAINEL DO BARBEIRO
+
+   Mesmos tokens da tela do cliente, com uma diferença de leitura: ali cada
+   passo é uma pergunta e só uma coisa fica dourada por vez; aqui a tela é
+   uma lista para bater o olho, e o latão marca dinheiro — o previsto no
+   alto e o horário que ainda vai acontecer.
+   ========================================================================== */
+
+.folha--painel{ width:min(760px,94vw); }
+
+.btn--miudo{
+  padding:9px 15px; font-size:13.5px; font-weight:500;
+}
+.btn--perigo{
+  border-color:rgba(184,52,44,.6); color:#F0A9A2; background:rgba(184,52,44,.14);
+}
+.btn--perigo:hover{ background:rgba(184,52,44,.24); border-color:var(--couro-vivo); }
+
+.campo__opcional{ text-transform:none; letter-spacing:0; color:#6E695F; }
+
+/* ---------------------------- o previsto ----------------------------
+   O número grande antes da agenda. É a primeira pergunta na cabeça do
+   dono quando ele abre o painel, então vem antes da resposta longa. */
+
+.caixa-previsto{
+  border:1px solid var(--linha); border-radius:20px;
+  background:linear-gradient(180deg,rgba(30,34,42,.9),rgba(12,14,18,.94));
+  box-shadow:0 40px 80px -50px #000, inset 0 1px 0 rgba(255,255,255,.07);
+  padding:24px 26px;
+}
+.previsto{
+  font-family:var(--display); font-size:clamp(34px,8vw,50px); line-height:1;
+  letter-spacing:-.02em; margin:8px 0 0;
+  background:var(--ouro); -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent; color:var(--latao);
+}
+.previsto__nota{
+  margin-top:10px; font-family:var(--dado); font-size:12px;
+  letter-spacing:.06em; color:var(--areia);
+}
+
+/* ---------------------------- as semanas ---------------------------- */
+
+.semana{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  margin:26px 0 22px;
+}
+.semana__faixa{
+  font-family:var(--dado); font-size:12px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--areia); text-align:center;
+}
+
+/* ------------------------------ os dias ------------------------------ */
+
+.dia-bloco{
+  border:1px solid var(--linha); border-radius:18px;
+  background:var(--vidro); padding:18px 20px; margin-bottom:12px;
+}
+/* Hoje ganha um fio de latão na borda esquerda. Num painel que se lê de
+   relance, achar o dia de hoje não pode custar leitura. */
+.dia-bloco--hoje{ border-left:3px solid var(--latao); }
+/* Dia fechado não vira caixa vazia: encolhe para uma linha, senão a
+   semana rola meia tela por dois domingos e uma segunda. */
+.dia-bloco--fechado{ padding:12px 20px; opacity:.5; }
+
+.dia-bloco__topo{
+  display:flex; align-items:baseline; justify-content:space-between;
+  gap:12px; flex-wrap:wrap; margin-bottom:14px;
+}
+.dia-bloco--fechado .dia-bloco__topo{ margin-bottom:0; }
+.dia-bloco__topo h3{
+  margin:0; font-size:16px; font-weight:600; letter-spacing:-.01em;
+  text-transform:capitalize;
+}
+.dia-bloco__lado{
+  font-family:var(--dado); font-size:12px; letter-spacing:.06em;
+  color:var(--areia); white-space:pre;
+}
+
+/* ----------------------------- as linhas -----------------------------
+   Hora à esquerda em fonte de dado, nome no meio, ações à direita. A hora
+   fica numa coluna fixa para as horas se alinharem coluna abaixo e o dia
+   poder ser lido de cima a baixo sem ler nome nenhum. */
+
+.linhas{ display:grid; gap:8px; }
+.linha{
+  display:grid; grid-template-columns:56px 1fr auto; align-items:center; gap:14px;
+  padding:12px 14px; border-radius:var(--raio);
+  border:1px solid var(--linha); background:rgba(255,255,255,.03);
+}
+.linha__hora{
+  font-family:var(--dado); font-size:15px; color:var(--latao); letter-spacing:.02em;
+}
+.linha__corpo{ min-width:0; }
+.linha__nome{
+  font-weight:600; letter-spacing:-.01em;
+  display:flex; align-items:center; gap:9px; flex-wrap:wrap;
+}
+.linha__meta{
+  margin-top:3px; font-family:var(--dado); font-size:11.5px;
+  letter-spacing:.04em; color:var(--areia); white-space:pre-wrap;
+}
+.linha__obs{ margin-top:6px; font-size:13.5px; color:var(--areia); }
+
+/* O que já aconteceu sai da frente: quem veio e quem cancelou não é mais
+   trabalho, então perde cor e ganha risco. */
+.linha--concluida{ opacity:.55; }
+.linha--faltou, .linha--cancelada{ opacity:.45; }
+.linha--cancelada .linha__nome{ text-decoration:line-through; }
+.linha--bloqueio{
+  background:repeating-linear-gradient(
+    -45deg, rgba(255,255,255,.03) 0 7px, transparent 7px 14px);
+  border-style:dashed;
+}
+.linha--bloqueio .linha__hora, .linha--bloqueio .linha__nome{ color:var(--areia); }
+
+.selo{
+  font-family:var(--dado); font-size:9.5px; letter-spacing:.14em;
+  text-transform:uppercase; padding:3px 8px; border-radius:999px;
+  border:1px solid var(--linha-forte); color:var(--areia);
+}
+.selo--marcada{ border-color:rgba(199,154,85,.5); color:var(--latao); }
+.selo--concluida{ border-color:rgba(61,214,140,.45); color:var(--verde); }
+.selo--faltou{ border-color:rgba(184,52,44,.5); color:#F0A9A2; }
+
+.linha__acoes{ display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+.mini{
+  padding:7px 11px; cursor:pointer; white-space:nowrap;
+  border:1px solid var(--linha-forte); border-radius:999px;
+  background:transparent; color:var(--areia); text-decoration:none;
+  font-family:var(--dado); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase;
+  transition:color .18s, border-color .18s, background .18s;
+}
+.mini:hover{ color:var(--cal); border-color:var(--cal); background:rgba(255,255,255,.06); }
+.mini:disabled{ opacity:.35; cursor:not-allowed; }
+.mini--zap{ border-color:rgba(61,214,140,.4); color:var(--verde); }
+.mini--zap:hover{ border-color:var(--verde); color:var(--verde); background:rgba(61,214,140,.1); }
+.mini--perigo:hover{ border-color:var(--couro-vivo); color:#F0A9A2; background:rgba(184,52,44,.14); }
+
+/* ---------------------------- o conflito ----------------------------
+   Não é um alerta que some: é a lista de quem está no caminho, com o
+   botão embaixo. Bloquear por cima apaga o cliente sem avisar ninguém,
+   então os nomes têm que estar na frente de quem decide. */
+
+.conflito{
+  margin:18px 0; padding:18px 20px; border-radius:var(--raio);
+  border:1px solid rgba(184,52,44,.55); background:rgba(184,52,44,.1);
+}
+.conflito[hidden]{ display:none; }
+.conflito__titulo{
+  font-family:var(--dado); font-size:11px; letter-spacing:.14em;
+  text-transform:uppercase; color:#F0A9A2;
+}
+.conflito ul{ margin:14px 0; display:grid; gap:7px; }
+.conflito li{ font-family:var(--dado); font-size:13px; color:var(--cal); }
+.conflito__nota{ font-size:13.5px; color:#E0B8B2; margin-bottom:14px; }
+
+.campos--bloqueio{ grid-template-columns:1.4fr 1fr 1fr; }
+
+@media (max-width:620px){
+  .campos--bloqueio{ grid-template-columns:1fr 1fr; }
+  .campos--bloqueio .campo:first-child{ grid-column:1 / -1; }
+  .semana{ flex-wrap:wrap; }
+  .semana__faixa{ order:-1; width:100%; text-align:left; }
+  .semana .btn{ flex:1; }
+
+  /* No celular a linha vira duas: hora e nome em cima, ações embaixo
+     ocupando a largura toda. Espremer três colunas em 360px deixava os
+     botões com dois caracteres por linha. */
+  .linha{ grid-template-columns:52px 1fr; }
+  .linha__acoes{ grid-column:1 / -1; justify-content:flex-start; margin-top:4px; }
+  .dia-bloco{ padding:16px; }
 }
