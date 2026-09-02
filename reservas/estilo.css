@@ -255,6 +255,9 @@ p{ margin:0; }
 }
 .btn--solido:hover{ background:var(--ouro); filter:brightness(1.07); border-color:transparent; }
 .btn:disabled{ opacity:.35; cursor:not-allowed; transform:none; box-shadow:none; }
+/* o display do .btn vence o [hidden] do navegador, que tem especificidade
+   zero: sem esta linha, esconder um botão pelo hidden não esconde nada */
+.btn[hidden]{ display:none; }
 .btn--largo{ width:100%; margin-top:18px; }
 
 .acoes{ display:flex; flex-wrap:wrap; gap:10px; margin-top:26px; }
@@ -333,15 +336,43 @@ p{ margin:0; }
 
    Mesmos tokens da tela do cliente, com uma diferença de leitura: ali cada
    passo é uma pergunta e só uma coisa fica dourada por vez; aqui a tela é
-   uma lista para bater o olho, e o latão marca dinheiro — o previsto no
-   alto e o horário que ainda vai acontecer.
+   um painel para bater o olho, e o latão marca volume — o dia cheio no
+   calendário, o dinheiro previsto, o horário que ainda vai acontecer.
+
+   Duas colunas: o dia à esquerda, o mês à direita. O barbeiro passa o
+   expediente inteiro na da esquerda; a da direita é para quando ele para
+   para pensar.
    ========================================================================== */
 
-.folha--painel{ width:min(760px,94vw); }
+.folha--painel{ width:min(1140px,94vw); }
 
-.btn--miudo{
-  padding:9px 15px; font-size:13.5px; font-weight:500;
+.grade{ display:grid; grid-template-columns:minmax(0,1fr) 372px; gap:16px; align-items:start; }
+.coluna{ display:grid; gap:16px; align-content:start; min-width:0; }
+
+.cartao{
+  border:1px solid var(--linha); border-radius:20px;
+  background:linear-gradient(180deg,rgba(30,34,42,.9),rgba(12,14,18,.94));
+  box-shadow:0 40px 80px -50px #000, inset 0 1px 0 rgba(255,255,255,.07);
+  padding:22px 24px;
 }
+.cartao__topo{ display:flex; align-items:flex-start; justify-content:space-between; gap:14px; }
+.cartao__titulo{
+  margin:6px 0 0; font-family:var(--display); font-weight:400;
+  font-size:clamp(24px,3.4vw,33px); line-height:1; letter-spacing:-.03em;
+  text-transform:uppercase;
+}
+.cartao__linha-fina{
+  margin-top:10px; padding-bottom:16px; border-bottom:1px solid var(--linha);
+  font-family:var(--dado); font-size:12px; letter-spacing:.06em;
+  color:var(--areia); white-space:pre-wrap;
+}
+
+.rotulo{
+  margin:0; font-family:var(--dado); font-weight:400; font-size:11px;
+  letter-spacing:.16em; text-transform:uppercase; color:var(--areia);
+}
+
+.btn--miudo{ padding:8px 14px; font-size:12.5px; font-weight:500; }
 .btn--perigo{
   border-color:rgba(184,52,44,.6); color:#F0A9A2; background:rgba(184,52,44,.14);
 }
@@ -349,79 +380,120 @@ p{ margin:0; }
 
 .campo__opcional{ text-transform:none; letter-spacing:0; color:#6E695F; }
 
-/* ---------------------------- o previsto ----------------------------
-   O número grande antes da agenda. É a primeira pergunta na cabeça do
-   dono quando ele abre o painel, então vem antes da resposta longa. */
+/* ----------------------------- o previsto ----------------------------- */
 
-.caixa-previsto{
-  border:1px solid var(--linha); border-radius:20px;
-  background:linear-gradient(180deg,rgba(30,34,42,.9),rgba(12,14,18,.94));
-  box-shadow:0 40px 80px -50px #000, inset 0 1px 0 rgba(255,255,255,.07);
-  padding:24px 26px;
-}
 .previsto{
-  font-family:var(--display); font-size:clamp(34px,8vw,50px); line-height:1;
+  font-family:var(--display); font-size:clamp(32px,4.4vw,44px); line-height:1;
   letter-spacing:-.02em; margin:8px 0 0;
   background:var(--ouro); -webkit-background-clip:text; background-clip:text;
   -webkit-text-fill-color:transparent; color:var(--latao);
 }
-.previsto__nota{
-  margin-top:10px; font-family:var(--dado); font-size:12px;
-  letter-spacing:.06em; color:var(--areia);
+
+/* ---------------------------- o calendário ----------------------------
+   O mapa de calor. Cinco faixas e não um degradê contínuo: com degradê
+   ninguém compara dois dias de olho. A faixa mais cheia é sempre o dia
+   mais cheio do mês, então o desenho serve para uma barbearia parada e
+   para uma lotada sem número mágico no meio. */
+
+.mes{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:26px 0 14px; }
+.mes__nome{
+  font-family:var(--dado); font-size:12.5px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--cal);
+}
+.seta{
+  width:32px; height:32px; flex:none; cursor:pointer; line-height:1;
+  border:1px solid var(--linha-forte); border-radius:50%;
+  background:transparent; color:var(--areia); font:inherit; font-size:14px;
+  transition:color .18s, border-color .18s, background .18s;
+}
+.seta:hover{ color:var(--cal); border-color:var(--cal); background:rgba(255,255,255,.06); }
+
+.semana-rotulos, .calendario{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+.semana-rotulos{
+  margin-bottom:6px; font-family:var(--dado); font-size:10px;
+  letter-spacing:.1em; text-transform:uppercase; color:#6E695F; text-align:center;
 }
 
-/* ---------------------------- as semanas ---------------------------- */
+.cal{
+  position:relative; aspect-ratio:1; padding:0; cursor:pointer;
+  display:grid; place-items:center;
+  border:1px solid transparent; border-radius:10px;
+  background:rgba(255,255,255,.04); color:var(--areia);
+  font-family:var(--dado); font-size:12.5px;
+  transition:transform .16s, border-color .16s, filter .16s;
+}
+.cal:hover{ transform:translateY(-2px); border-color:var(--linha-forte); }
 
-.semana{
-  display:flex; align-items:center; justify-content:space-between; gap:12px;
-  margin:26px 0 22px;
-}
-.semana__faixa{
-  font-family:var(--dado); font-size:12px; letter-spacing:.12em;
-  text-transform:uppercase; color:var(--areia); text-align:center;
-}
+/* as cinco faixas do mapa de calor */
+.cal[data-calor="1"]{ background:rgba(199,154,85,.20); color:var(--cal); }
+.cal[data-calor="2"]{ background:rgba(199,154,85,.38); color:var(--cal); }
+.cal[data-calor="3"]{ background:rgba(199,154,85,.62); color:#221803; }
+.cal[data-calor="4"]{ background:var(--ouro); color:#221803; }
 
-/* ------------------------------ os dias ------------------------------ */
+/* Dia fechado não entra no mapa: some para o fundo, mas continua clicável
+   — o barbeiro às vezes abre um domingo só para conferir. */
+.cal--fechado{ background:transparent; color:#4A463F; box-shadow:inset 0 0 0 1px var(--linha); }
 
-.dia-bloco{
-  border:1px solid var(--linha); border-radius:18px;
-  background:var(--vidro); padding:18px 20px; margin-bottom:12px;
+/* Hoje é um anel de latão; o dia aberto na esquerda é o anel claro. São
+   dois estados diferentes e podem cair no mesmo quadradinho. */
+.cal--hoje{ box-shadow:inset 0 0 0 1px var(--latao); }
+.cal[aria-pressed="true"]{ border-color:var(--cal); }
+.cal[aria-pressed="true"]::after{
+  content:""; position:absolute; inset:-4px; border-radius:13px;
+  border:1px solid rgba(246,242,233,.35);
 }
-/* Hoje ganha um fio de latão na borda esquerda. Num painel que se lê de
-   relance, achar o dia de hoje não pode custar leitura. */
-.dia-bloco--hoje{ border-left:3px solid var(--latao); }
-/* Dia fechado não vira caixa vazia: encolhe para uma linha, senão a
-   semana rola meia tela por dois domingos e uma segunda. */
-.dia-bloco--fechado{ padding:12px 20px; opacity:.5; }
-
-.dia-bloco__topo{
-  display:flex; align-items:baseline; justify-content:space-between;
-  gap:12px; flex-wrap:wrap; margin-bottom:14px;
-}
-.dia-bloco--fechado .dia-bloco__topo{ margin-bottom:0; }
-.dia-bloco__topo h3{
-  margin:0; font-size:16px; font-weight:600; letter-spacing:-.01em;
-  text-transform:capitalize;
-}
-.dia-bloco__lado{
-  font-family:var(--dado); font-size:12px; letter-spacing:.06em;
-  color:var(--areia); white-space:pre;
+/* o pontinho de que tem pedaço fechado nesse dia */
+.cal--bloqueado::before{
+  content:""; position:absolute; top:4px; right:4px;
+  width:4px; height:4px; border-radius:50%; background:var(--couro-vivo);
 }
 
-/* ----------------------------- as linhas -----------------------------
+.vazia{ aspect-ratio:1; }
+
+.legenda{
+  display:flex; align-items:center; gap:8px; margin-top:14px;
+  font-family:var(--dado); font-size:10px; letter-spacing:.1em;
+  text-transform:uppercase; color:#6E695F;
+}
+.legenda__escala{ display:flex; gap:3px; }
+.legenda__escala i{ width:13px; height:13px; border-radius:3px; }
+.legenda__escala i[data-calor="0"]{ background:rgba(255,255,255,.04); }
+.legenda__escala i[data-calor="1"]{ background:rgba(199,154,85,.20); }
+.legenda__escala i[data-calor="2"]{ background:rgba(199,154,85,.38); }
+.legenda__escala i[data-calor="3"]{ background:rgba(199,154,85,.62); }
+.legenda__escala i[data-calor="4"]{ background:var(--ouro); }
+
+/* ----------------------------- as métricas ----------------------------- */
+
+.metricas{ display:grid; gap:18px; margin:18px 0 0; }
+.metrica dt{
+  font-family:var(--dado); font-size:10.5px; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--areia);
+}
+.metrica dd{ margin:5px 0 0; }
+.metrica__valor{
+  display:block; font-family:var(--display); font-weight:400;
+  font-size:24px; line-height:1.1; letter-spacing:-.02em;
+  text-transform:uppercase; color:var(--latao);
+}
+.metrica__nota{
+  display:block; margin-top:5px;
+  font-family:var(--dado); font-size:11.5px; letter-spacing:.04em; color:var(--areia);
+}
+
+/* ------------------------- as linhas do dia -------------------------
    Hora à esquerda em fonte de dado, nome no meio, ações à direita. A hora
    fica numa coluna fixa para as horas se alinharem coluna abaixo e o dia
    poder ser lido de cima a baixo sem ler nome nenhum. */
 
-.linhas{ display:grid; gap:8px; }
+.linhas{ display:grid; gap:8px; margin-top:16px; }
 .linha{
-  display:grid; grid-template-columns:56px 1fr auto; align-items:center; gap:14px;
+  display:grid; grid-template-columns:56px minmax(0,1fr) auto;
+  align-items:center; gap:14px;
   padding:12px 14px; border-radius:var(--raio);
   border:1px solid var(--linha); background:rgba(255,255,255,.03);
 }
-.linha__hora{
-  font-family:var(--dado); font-size:15px; color:var(--latao); letter-spacing:.02em;
-}
+.linha__hora{ font-family:var(--dado); font-size:15px; color:var(--latao); }
 .linha__corpo{ min-width:0; }
 .linha__nome{
   font-weight:600; letter-spacing:-.01em;
@@ -488,17 +560,22 @@ p{ margin:0; }
 
 .campos--bloqueio{ grid-template-columns:1.4fr 1fr 1fr; }
 
+/* Abaixo de 980px as duas colunas viram uma. O dia continua em primeiro
+   lugar na fonte, então empilha na ordem certa sem mexer em nada. */
+@media (max-width:980px){
+  .grade{ grid-template-columns:1fr; }
+}
+
 @media (max-width:620px){
   .campos--bloqueio{ grid-template-columns:1fr 1fr; }
   .campos--bloqueio .campo:first-child{ grid-column:1 / -1; }
-  .semana{ flex-wrap:wrap; }
-  .semana__faixa{ order:-1; width:100%; text-align:left; }
-  .semana .btn{ flex:1; }
+  .cartao{ padding:18px 16px; }
 
   /* No celular a linha vira duas: hora e nome em cima, ações embaixo
      ocupando a largura toda. Espremer três colunas em 360px deixava os
      botões com dois caracteres por linha. */
-  .linha{ grid-template-columns:52px 1fr; }
+  .linha{ grid-template-columns:52px minmax(0,1fr); }
   .linha__acoes{ grid-column:1 / -1; justify-content:flex-start; margin-top:4px; }
-  .dia-bloco{ padding:16px; }
+
+  .cal{ font-size:11.5px; border-radius:8px; }
 }

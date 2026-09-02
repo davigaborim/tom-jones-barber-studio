@@ -130,6 +130,12 @@
     const faixas = CFG.expediente[String(diaDaSemana(data))] || [];
     if (!faixas.length) return presos;
 
+    /* Nada de agenda vendida além da janela em que o cliente consegue
+       marcar. Sem este corte, o painel da prévia mostrava novembro lotado
+       de um mês que a tela do cliente nem deixa abrir — e a primeira
+       pergunta de quem está vendo a demonstração virava essa. */
+    if (data > somaDias(agoraNo(CFG.fuso).data, CFG.anteced.maxDias)) return presos;
+
     const sorteia = embaralhado(data);
     for (const [abre, fecha] of faixas) {
       const de = paraMin(abre), ate = paraMin(fecha);

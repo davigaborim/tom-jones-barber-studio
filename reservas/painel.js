@@ -1,13 +1,15 @@
 /* ==========================================================================
    O PAINEL DO BARBEIRO.
 
-   Duas telas: a senha e a agenda. A agenda é uma semana por vez, um bloco
-   por dia, e o dinheiro previsto no alto — que é o número que faz o dono
-   abrir o painel.
+   Duas telas: a senha e o painel. O painel é um mês inteiro carregado de
+   uma vez, mostrado de dois jeitos ao mesmo tempo:
 
-   A regra do desenho é a mesma da tela do cliente: o que está escolhido
-   fica em latão cheio, o que não está fica em vidro com contorno. Aqui
-   ela vira: horário vendido é latão, horário fechado é vidro riscado.
+     à esquerda   o dia — a lista que ele olha o expediente inteiro
+     à direita    o mês — o calendário em mapa de calor e os números
+
+   Uma consulta só alimenta as duas colunas. Pedir dia a dia deixaria o
+   calendário piscando a cada clique, e o mês inteiro do servidor cabe
+   numa resposta.
    ========================================================================== */
 (function () {
   "use strict";
@@ -19,32 +21,44 @@
 
   var pega = function (nome) { return document.querySelector("[data-" + nome + "]"); };
 
-  var SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
-  var MESES = ["jan", "fev", "mar", "abr", "mai", "jun",
-               "jul", "ago", "set", "out", "nov", "dez"];
+  var SEMANA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+  var MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho",
+               "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
-  var estado = { de: null, dias: [], agora: null, conflito: null };
+  /* hoje      o que o servidor chama de hoje, no fuso da barbearia
+     mes       o primeiro dia do mês que está na tela
+     dia       o dia aberto na coluna da esquerda
+     porData   os dias do mês indexados pela data, para achar sem varrer
+     previsto  guardado porque o clique no calendário redesenha o mês sem
+               consultar o servidor de novo */
+  var estado = {
+    hoje: null, mes: null, dia: null,
+    dias: [], porData: {}, previsto: 0, conflito: null
+  };
 
   /* Espaço que não quebra, escrito por código de propósito: um caractere
      invisível no meio da fonte é a primeira coisa que um editor come sem
-     avisar. Sem ele o valor caía pela metade para a linha de baixo, porque
-     a linha da reserva é estreita. */
+     avisar. Sem ele o valor caía pela metade para a linha de baixo. */
   var ESPACO_FIRME = String.fromCharCode(160);
 
   var dinheiro = function (v) {
     return "R$" + ESPACO_FIRME + v.toFixed(2).replace(".", ",").replace(",00", "");
   };
 
-  var somaDias = function (d, n) {
-    var p = d.split("-").map(Number);
-    return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)).toISOString().slice(0, 10);
+  var partes = function (d) { return d.split("-").map(Number); };
+  var diaDaSemana = function (d) {
+    var p = partes(d);
+    return new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay();
   };
-
-  var curto = function (d) {
-    var p = d.split("-").map(Number);
-    return p[2] + " " + MESES[p[1] - 1];
+  var primeiroDoMes = function (d) { return d.slice(0, 8) + "01"; };
+  var quantosDias = function (mes) {
+    var p = partes(mes);
+    return new Date(Date.UTC(p[0], p[1], 0)).getUTCDate();
   };
-
+  var somaMeses = function (mes, n) {
+    var p = partes(mes);
+    return new Date(Date.UTC(p[0], p[1] - 1 + n, 1)).toISOString().slice(0, 10);
+  };
   var paraMin = function (hm) { return Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5)); };
 
   async function api(caminho, opcoes) {
@@ -72,6 +86,15 @@
     caixa.hidden = !texto;
   }
 
+  function limpa(no) { while (no.firstChild) no.removeChild(no.firstChild); }
+
+  function cria(tag, classe, texto) {
+    var e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texto !== undefined) e.textContent = texto;
+    return e;
+  }
+
   /* ============================== a porta ============================== */
 
   function mostraPorta() {
@@ -80,13 +103,13 @@
     pega("sair").hidden = true;
   }
 
-  async function mostraAgenda() {
-    /* A semana começa no dia de hoje segundo o servidor, e é ele também
-       que trava o calendário do bloqueio: fechar um pedaço de ontem não
-       adianta nada. */
-    if (!estado.de) {
-      estado.de = await primeiroDia();
-      pega("form-bloquear").data.min = estado.de;
+  async function mostraPainel() {
+    if (!estado.hoje) {
+      estado.hoje = await hojeDoServidor();
+      estado.mes = primeiroDoMes(estado.hoje);
+      estado.dia = estado.hoje;
+      /* fechar um pedaço de ontem não adianta nada */
+      pega("form-bloquear").data.min = estado.hoje;
     }
     pega("porta").hidden = true;
     pega("agenda").hidden = false;
@@ -97,21 +120,23 @@
   pega("form-entrar").addEventListener("submit", async function (evento) {
     evento.preventDefault();
     var botao = evento.target.querySelector("button");
-    var senha = evento.target.senha.value;
 
     avisa("erro-entrar", "");
     botao.disabled = true;
     botao.textContent = "Conferindo";
 
     try {
-      await api("/entrar", { method: "POST", body: JSON.stringify({ senha: senha }) });
+      await api("/entrar", {
+        method: "POST",
+        body: JSON.stringify({ senha: evento.target.senha.value })
+      });
       evento.target.senha.value = "";
-      await mostraAgenda();
+      await mostraPainel();
     } catch (e) {
       avisa("erro-entrar", e.message);
-      botao.disabled = false;
-      botao.textContent = "Abrir a agenda";
     }
+    botao.disabled = false;
+    botao.textContent = "Abrir a agenda";
   });
 
   pega("sair").addEventListener("click", async function () {
@@ -119,15 +144,27 @@
     mostraPorta();
   });
 
-  /* ============================== a agenda ============================== */
+  /* ========================= o mês, de uma vez ========================= */
 
   async function carrega() {
     avisa("erro", "");
     try {
-      var r = await api("/agenda?de=" + estado.de + "&dias=7");
+      var r = await api("/agenda?de=" + estado.mes + "&dias=" + quantosDias(estado.mes));
       estado.dias = r.dias;
-      estado.agora = r.agora;
-      desenha(r);
+      estado.hoje = r.agora.data;
+      estado.previsto = r.previsto;
+      estado.porData = {};
+      r.dias.forEach(function (d) { estado.porData[d.data] = d; });
+
+      /* Trocar de mês leva o dia aberto junto: se o dia que estava na tela
+         não existe mais neste mês, abre hoje — ou o dia 1, quando o mês na
+         tela não é o corrente. */
+      if (!estado.porData[estado.dia]) {
+        estado.dia = estado.porData[estado.hoje] ? estado.hoje : estado.dias[0].data;
+      }
+
+      desenhaMes();
+      desenhaDia();
     } catch (e) {
       /* O cookie do painel vale doze horas. Quando vence no meio do
          expediente, a tela volta para a senha em vez de mostrar erro. */
@@ -136,74 +173,201 @@
     }
   }
 
-  function desenha(r) {
-    pega("previsto").textContent = dinheiro(r.previsto);
+  var marcadasDe = function (d) {
+    return d.reservas.filter(function (r) { return r.estado !== "cancelada"; });
+  };
 
-    var marcadas = 0;
+  /* ---------------------------- o calendário ----------------------------
+     O mapa de calor. Cinco faixas, não um degradê contínuo: com degradê
+     ninguém compara dois dias de olho. A faixa mais alta é sempre o dia
+     mais cheio do mês, então o desenho se ajusta a uma barbearia parada e
+     a uma lotada sem precisar de número mágico. */
+
+  function desenhaMes() {
+    pega("previsto").textContent = dinheiro(estado.previsto);
+
+    var total = 0, maior = 0;
     estado.dias.forEach(function (d) {
-      marcadas += d.reservas.filter(function (x) { return x.estado === "marcada"; }).length;
+      var n = marcadasDe(d).length;
+      total += n;
+      if (n > maior) maior = n;
     });
     pega("contagem").textContent =
-      marcadas === 1 ? "1 horário marcado" : marcadas + " horários marcados";
+      total === 1 ? "1 horário marcado" : total + " horários marcados";
 
-    pega("faixa").textContent =
-      curto(estado.dias[0].data) + " — " + curto(estado.dias[estado.dias.length - 1].data);
+    var mesAtual = partes(estado.mes)[1];
+    pega("mes-nome").textContent = MESES[mesAtual - 1] + " de " + partes(estado.mes)[0];
 
-    var caixa = pega("dias");
-    caixa.textContent = "";
-    estado.dias.forEach(function (d) { caixa.appendChild(blocoDoDia(d)); });
+    var grade = pega("calendario");
+    limpa(grade);
+
+    /* os quadradinhos vazios até o dia 1 cair na coluna certa */
+    for (var i = 0; i < diaDaSemana(estado.mes); i++) {
+      grade.appendChild(cria("span", "vazia"));
+    }
+
+    estado.dias.forEach(function (d) {
+      var quantas = marcadasDe(d).length;
+      var fechado = !d.expediente.length;
+
+      var b = cria("button", "cal", String(partes(d.data)[2]));
+      b.type = "button";
+      b.dataset.calor = String(faixa(quantas, maior));
+      if (fechado) b.classList.add("cal--fechado");
+      if (d.data === estado.hoje) b.classList.add("cal--hoje");
+      if (d.bloqueios.length) b.classList.add("cal--bloqueado");
+      b.setAttribute("aria-pressed", d.data === estado.dia ? "true" : "false");
+      b.setAttribute("aria-label",
+        partes(d.data)[2] + " de " + MESES[mesAtual - 1] + ", " +
+        (fechado ? "fechado" : quantas + " marcados"));
+
+      b.addEventListener("click", function () {
+        estado.dia = d.data;
+        desenhaMes();
+        desenhaDia();
+      });
+
+      grade.appendChild(b);
+    });
+
+    desenhaMetricas();
   }
 
-  /* Um bloco por dia. O dia fechado não vira uma caixa vazia: vira uma
-     linha só, para a semana caber na tela sem rolar por nada. */
-  function blocoDoDia(d) {
+  /* Zero é zero; o resto se divide em quatro faixas do dia mais cheio. */
+  function faixa(quantas, maior) {
+    if (!quantas || !maior) return 0;
+    return Math.min(4, Math.ceil((quantas / maior) * 4));
+  }
+
+  pega("mes-anterior").addEventListener("click", function () {
+    estado.mes = somaMeses(estado.mes, -1);
+    carrega();
+  });
+  pega("mes-proximo").addEventListener("click", function () {
+    estado.mes = somaMeses(estado.mes, 1);
+    carrega();
+  });
+
+  /* ----------------------------- as métricas -----------------------------
+     Duas perguntas: em que dia da semana eu vendo mais, e em que hora.
+     A primeira decide se vale abrir na segunda; a segunda, se vale chamar
+     alguém para ajudar no pico. */
+
+  function desenhaMetricas() {
+    var porSemana = [0, 0, 0, 0, 0, 0, 0];
+    var abertosPorSemana = [0, 0, 0, 0, 0, 0, 0];
+    var porHora = {};
+    var total = 0, receita = 0;
+
+    estado.dias.forEach(function (d) {
+      var s = diaDaSemana(d.data);
+      if (d.expediente.length) abertosPorSemana[s]++;
+      marcadasDe(d).forEach(function (r) {
+        porSemana[s]++;
+        total++;
+        receita += r.preco || 0;
+        var h = r.inicio.slice(0, 2);
+        porHora[h] = (porHora[h] || 0) + 1;
+      });
+    });
+
+    var lista = pega("metricas");
+    limpa(lista);
+
+    if (!total) {
+      lista.appendChild(cria("p", "vazio", "Nenhuma reserva neste mês ainda."));
+      return;
+    }
+
+    /* O dia da semana campeão é por média, não por soma: um mês com cinco
+       sábados e quatro sextas faria o sábado ganhar só por ter aparecido
+       uma vez a mais no calendário. */
+    var melhorDia = 0, melhorMedia = -1;
+    for (var s = 0; s < 7; s++) {
+      if (!abertosPorSemana[s]) continue;
+      var media = porSemana[s] / abertosPorSemana[s];
+      if (media > melhorMedia) { melhorMedia = media; melhorDia = s; }
+    }
+
+    var melhorHora = null, pico = 0;
+    Object.keys(porHora).sort().forEach(function (h) {
+      if (porHora[h] > pico) { pico = porHora[h]; melhorHora = h; }
+    });
+
+    item(lista, "Dia mais cheio", SEMANA[melhorDia],
+         melhorMedia.toFixed(1).replace(".", ",") + " cortes por " + SEMANA[melhorDia]);
+
+    if (melhorHora !== null) {
+      item(lista, "Horário de pico", melhorHora + "h",
+           pico + (pico === 1 ? " reserva no mês" : " reservas no mês"));
+    }
+
+    item(lista, "Ticket médio", dinheiro(receita / total),
+         total + (total === 1 ? " corte no mês" : " cortes no mês"));
+  }
+
+  function item(lista, rotulo, valor, nota) {
+    var bloco = cria("div", "metrica");
+    bloco.appendChild(cria("dt", null, rotulo));
+    var dd = cria("dd");
+    dd.appendChild(cria("strong", "metrica__valor", valor));
+    if (nota) dd.appendChild(cria("span", "metrica__nota", nota));
+    bloco.appendChild(dd);
+    lista.appendChild(bloco);
+  }
+
+  /* ============================== o dia ============================== */
+
+  function desenhaDia() {
+    var d = estado.porData[estado.dia];
+    if (!d) return;
+
+    var ehHoje = d.data === estado.hoje;
+    pega("dia-rotulo").textContent = ehHoje ? "Hoje" : SEMANA[diaDaSemana(d.data)];
+    pega("dia-titulo").textContent =
+      partes(d.data)[2] + " de " + MESES[partes(d.data)[1] - 1];
+    pega("hoje").hidden = ehHoje;
+
+    /* o formulário de bloquear já aponta para o dia que está aberto */
+    pega("form-bloquear").data.value = d.data;
+
     var fechado = !d.expediente.length;
+    var soma = marcadasDe(d)
+      .filter(function (r) { return r.estado !== "faltou"; })
+      .reduce(function (s, r) { return s + (r.preco || 0); }, 0);
+
+    pega("dia-resumo").textContent = fechado
+      ? "Fechado."
+      : d.expediente.map(function (f) { return f[0] + "–" + f[1]; }).join("  ") +
+        (soma ? "   ·   " + dinheiro(soma) : "");
+
+    var caixa = pega("dia-lista");
+    limpa(caixa);
+    if (fechado) return;
+
     var linhas = juntaLinhas(d);
-
-    var bloco = document.createElement("section");
-    bloco.className = "dia-bloco" + (fechado ? " dia-bloco--fechado" : "") +
-                      (d.data === estado.agora.data ? " dia-bloco--hoje" : "");
-
-    var topo = document.createElement("header");
-    topo.className = "dia-bloco__topo";
-
-    var titulo = document.createElement("h3");
-    titulo.textContent = d.porExtenso;
-    topo.appendChild(titulo);
-
-    var lado = document.createElement("span");
-    lado.className = "dia-bloco__lado";
-    if (fechado) {
-      lado.textContent = "fechado";
-    } else {
-      var soma = d.reservas
-        .filter(function (x) { return x.estado !== "faltou"; })
-        .reduce(function (s, x) { return s + (x.preco || 0); }, 0);
-      lado.textContent = d.expediente.map(function (f) { return f[0] + "–" + f[1]; }).join("  ") +
-                         (soma ? "   ·   " + dinheiro(soma) : "");
-    }
-    topo.appendChild(lado);
-    bloco.appendChild(topo);
-
-    if (fechado) return bloco;
-
     if (!linhas.length) {
-      var vazio = document.createElement("p");
-      vazio.className = "vazio";
-      vazio.style.padding = "4px 0 2px";
-      vazio.textContent = "Dia livre.";
-      bloco.appendChild(vazio);
-      return bloco;
+      caixa.appendChild(cria("p", "vazio", "Dia livre."));
+      return;
     }
 
-    var lista = document.createElement("ul");
-    lista.className = "linhas";
+    var lista = cria("ul", "linhas");
     linhas.forEach(function (l) {
       lista.appendChild(l.tipo === "bloqueio" ? linhaBloqueio(l.item) : linhaReserva(l.item));
     });
-    bloco.appendChild(lista);
-    return bloco;
+    caixa.appendChild(lista);
   }
+
+  pega("hoje").addEventListener("click", function () {
+    estado.dia = estado.hoje;
+    /* voltar para hoje pode ser voltar de mês, não só de dia */
+    if (primeiroDoMes(estado.hoje) !== estado.mes) {
+      estado.mes = primeiroDoMes(estado.hoje);
+      return carrega();
+    }
+    desenhaMes();
+    desenhaDia();
+  });
 
   /* Reservas e bloqueios são coisas diferentes no banco, mas para quem lê
      a agenda são a mesma coisa: pedaços do dia que já foram. Por isso vão
@@ -218,56 +382,32 @@
   var ROTULO = { marcada: "marcada", concluida: "veio", faltou: "faltou", cancelada: "cancelou" };
 
   function linhaReserva(r) {
-    var li = document.createElement("li");
-    li.className = "linha linha--" + r.estado;
+    var li = cria("li", "linha linha--" + r.estado);
+    li.appendChild(cria("span", "linha__hora", r.inicio));
 
-    var hora = document.createElement("span");
-    hora.className = "linha__hora";
-    hora.textContent = r.inicio;
-    li.appendChild(hora);
-
-    var corpo = document.createElement("div");
-    corpo.className = "linha__corpo";
-
-    var nome = document.createElement("p");
-    nome.className = "linha__nome";
-    nome.textContent = r.nome;
-
-    var selo = document.createElement("span");
-    selo.className = "selo selo--" + r.estado;
-    selo.textContent = ROTULO[r.estado] || r.estado;
-    nome.appendChild(selo);
+    var corpo = cria("div", "linha__corpo");
+    var nome = cria("p", "linha__nome", r.nome);
+    nome.appendChild(cria("span", "selo selo--" + r.estado, ROTULO[r.estado] || r.estado));
     corpo.appendChild(nome);
 
-    var meta = document.createElement("p");
-    meta.className = "linha__meta";
-    meta.textContent = (r.servicoNome || r.servico || "") +
-                       "  ·  até " + r.fim +
-                       (r.preco ? "  ·  " + dinheiro(r.preco) : "") +
-                       "  ·  " + r.codigo;
-    corpo.appendChild(meta);
+    corpo.appendChild(cria("p", "linha__meta",
+      (r.servicoNome || r.servico || "") +
+      "  ·  até " + r.fim +
+      (r.preco ? "  ·  " + dinheiro(r.preco) : "") +
+      "  ·  " + r.codigo));
 
-    if (r.obs) {
-      var obs = document.createElement("p");
-      obs.className = "linha__obs";
-      obs.textContent = r.obs;
-      corpo.appendChild(obs);
-    }
-
+    if (r.obs) corpo.appendChild(cria("p", "linha__obs", r.obs));
     li.appendChild(corpo);
 
     /* As ações do barbeiro. O telefone vira botão de WhatsApp porque é o
        que ele faz quando o cliente atrasa — antes de marcar "faltou". */
-    var acoes = document.createElement("div");
-    acoes.className = "linha__acoes";
+    var acoes = cria("div", "linha__acoes");
 
     if (r.telefone) {
-      var zap = document.createElement("a");
-      zap.className = "mini mini--zap";
+      var zap = cria("a", "mini mini--zap", "chamar");
       zap.href = "https://wa.me/55" + String(r.telefone).replace(/\D/g, "").replace(/^55/, "");
       zap.target = "_blank";
       zap.rel = "noopener";
-      zap.textContent = "chamar";
       acoes.appendChild(zap);
     }
 
@@ -284,10 +424,8 @@
   }
 
   function botaoEstado(r, novo, texto) {
-    var b = document.createElement("button");
+    var b = cria("button", "mini" + (novo === "cancelada" ? " mini--perigo" : ""), texto);
     b.type = "button";
-    b.className = "mini" + (novo === "cancelada" ? " mini--perigo" : "");
-    b.textContent = texto;
     b.addEventListener("click", async function () {
       /* Cancelar tira o cliente da agenda e o horário volta a ser
          vendido: é o único que merece uma pergunta. */
@@ -311,32 +449,17 @@
   }
 
   function linhaBloqueio(b) {
-    var li = document.createElement("li");
-    li.className = "linha linha--bloqueio";
+    var li = cria("li", "linha linha--bloqueio");
+    li.appendChild(cria("span", "linha__hora", b.inicio));
 
-    var hora = document.createElement("span");
-    hora.className = "linha__hora";
-    hora.textContent = b.inicio;
-    li.appendChild(hora);
-
-    var corpo = document.createElement("div");
-    corpo.className = "linha__corpo";
-    var nome = document.createElement("p");
-    nome.className = "linha__nome";
-    nome.textContent = b.motivo;
-    corpo.appendChild(nome);
-    var meta = document.createElement("p");
-    meta.className = "linha__meta";
-    meta.textContent = "fechado até " + b.fim;
-    corpo.appendChild(meta);
+    var corpo = cria("div", "linha__corpo");
+    corpo.appendChild(cria("p", "linha__nome", b.motivo));
+    corpo.appendChild(cria("p", "linha__meta", "fechado até " + b.fim));
     li.appendChild(corpo);
 
-    var acoes = document.createElement("div");
-    acoes.className = "linha__acoes";
-    var abrir = document.createElement("button");
+    var acoes = cria("div", "linha__acoes");
+    var abrir = cria("button", "mini", "reabrir");
     abrir.type = "button";
-    abrir.className = "mini";
-    abrir.textContent = "reabrir";
     abrir.addEventListener("click", async function () {
       abrir.disabled = true;
       try {
@@ -353,32 +476,19 @@
     return li;
   }
 
-  /* ============================ as semanas ============================ */
-
-  pega("anterior").addEventListener("click", function () {
-    estado.de = somaDias(estado.de, -7);
-    carrega();
-  });
-  pega("proxima").addEventListener("click", function () {
-    estado.de = somaDias(estado.de, 7);
-    carrega();
-  });
-
-  /* =========================== bloquear =========================== */
+  /* =========================== fechar um pedaço =========================== */
 
   function escondeConflito() {
     estado.conflito = null;
     pega("conflito").hidden = true;
-    pega("conflito-lista").textContent = "";
+    limpa(pega("conflito-lista"));
   }
 
   function mostraConflito(lista) {
     var ul = pega("conflito-lista");
-    ul.textContent = "";
+    limpa(ul);
     lista.forEach(function (c) {
-      var li = document.createElement("li");
-      li.textContent = c.inicio + "  ·  " + c.nome + "  ·  " + c.codigo;
-      ul.appendChild(li);
+      ul.appendChild(cria("li", null, c.inicio + "  ·  " + c.nome + "  ·  " + c.codigo));
     });
     pega("conflito").hidden = false;
   }
@@ -405,6 +515,10 @@
       await api("/bloquear", { method: "POST", body: JSON.stringify(pedido) });
       escondeConflito();
       f.motivo.value = "";
+      /* o dia bloqueado passa a ser o dia aberto: é onde ele quer conferir
+         que o bloqueio caiu no lugar certo */
+      estado.dia = pedido.data;
+      if (primeiroDoMes(pedido.data) !== estado.mes) estado.mes = primeiroDoMes(pedido.data);
       await carrega();
     } catch (e) {
       if (e.status === 401) return mostraPorta();
@@ -428,9 +542,9 @@
 
   pega("mesmo-assim").addEventListener("click", function () { bloqueia(true); });
 
-  /* Mexer no formulário depois do aviso apaga o aviso: senão o
-     "bloquear mesmo assim" continuaria na tela falando de um intervalo
-     que já não é o que está escrito nos campos. */
+  /* Mexer no formulário depois do aviso apaga o aviso: senão o "bloquear
+     mesmo assim" continuaria na tela falando de um intervalo que já não é
+     o que está escrito nos campos. */
   pega("form-bloquear").addEventListener("input", function () {
     if (estado.conflito) escondeConflito();
   });
@@ -440,7 +554,7 @@
   /* Quem manda no "hoje" é o fuso da barbearia, não o relógio de quem está
      olhando: o dono pode abrir o painel viajando. A primeira consulta pede
      um dia só porque o que interessa nela é a data que o servidor devolve. */
-  async function primeiroDia() {
+  async function hojeDoServidor() {
     try {
       var r = await api("/agenda?dias=1");
       return r.agora.data;
@@ -458,7 +572,7 @@
         pega("nome").firstChild.textContent = s.barbearia;
         pega("rodape").textContent = "painel do barbeiro";
       }
-      if (s.autenticado) await mostraAgenda();
+      if (s.autenticado) await mostraPainel();
       else mostraPorta();
     } catch (_) {
       mostraPorta();
