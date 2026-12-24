@@ -1,4 +1,2 @@
 User-agent: *
-Allow: /
-
-Sitemap: https://tomjones.com.br/sitemap.xml
+Disallow: /
